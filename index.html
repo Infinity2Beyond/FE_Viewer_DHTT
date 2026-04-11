@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆ĐẠI HỘI THỂ THAO XANH PETECBUA🏆</title>
+    <link rel="icon" type="image/png" href="./images/svlen.PNG">
+    <link rel="apple-touch-icon" href="./images/svlen.PNG">
+
+    <meta name="description" content="Hệ thống sơ đồ thi đấu và bảng xếp hạng trực tuyến Đại Hội Thể Thao Xanh Petecbua">
+    <meta name="theme-color" content="#0d6efd"> <meta property="og:type" content="website">
+    <meta property="og:url" content="https://dai-hoi-the-thao.vercel.app/"> <meta property="og:title" content="🏆 ĐẠI HỘI THỂ THAO XANH PETECBUA 🏆">
+    <meta property="og:description" content="Hệ thống sơ đồ thi đấu và bảng xếp hạng trực tuyến Đại Hội Thể Thao Xanh Petecbua">
+    <meta property="og:image" content="https://dai-hoi-the-thao.vercel.app/images/poster_dhtt.jpg"> <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="🏆 ĐẠI HỘI THỂ THAO XANH PETECBUA 🏆">
+    <meta name="twitter:description" content="Hệ thống quản lý lịch thi đấu và bảng xếp hạng trực tuyến Đại Hội Thể Thao Xanh Petecbua.">
+    <meta name="twitter:image" content="https://dai-hoi-the-thao.vercel.app/images/poster_dhtt.jpg">
+
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container mt-4">
+    <div class="d-flex justify-content-center align-items-center gap-3 gap-md-5 mb-2">
+        <img src="./images/logo_svlen.PNG" alt="Logo Svlen" style="height: 30px; object-fit: contain;">
+        
+        <img src="./images/logo_doan.PNG" alt="Logo DCS" style="height: 30px; object-fit: contain;">
+        
+        <img src="./images/logo_hsv.PNG" alt="Logo HSV" style="height: 30px; object-fit: contain;">
+    </div>
+    <h1 class="text-center mb-4 text-primary" style="font-size: clamp(1rem, 4.2vw, 2.5rem); white-space: nowrap;">
+        🏆 <strong>ĐẠI HỘI THỂ THAO XANH PETECBUA</strong> 🏆
+    </h1>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item"><button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#bracket" >Sơ Đồ Nhánh Đấu</button></li>
+        <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#standings" >Bảng Tổng Hợp Kết quả</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="bracket">
+            <div class="mb-3 d-flex align-items-center bg-light p-2 rounded border shadow-sm flex-wrap gap-2">
+                <label class="fw-bold text-secondary mb-0">🔍 Xem sơ đồ:</label>
+                <select id="bracket-sport-filter" class="form-select w-auto border-secondary">
+                    <option value="">-- Tất cả bộ môn --</option>
+                </select>
+                <select id="bracket-stage-filter" class="form-select w-auto border-info d-none">
+                    <option value="ALL">-- Hiển thị tất cả các Khu vực --</option>
+                </select>
+            </div>
+            
+            <div id="all-brackets-container"></div>
+        </div>
+        
+        <div class="tab-pane fade" id="standings">
+            <div class="mb-3 d-flex align-items-center bg-light p-2 rounded border shadow-sm flex-wrap gap-2">
+                <label class="fw-bold text-secondary mb-0">🔍 Lọc kết quả:</label>
+                <select id="standings-sport-filter" class="form-select w-auto border-secondary">
+                    <option value="">-- Tổng hợp tất cả bộ môn --</option>
+                </select>
+            </div>
+
+            <table class="table table-hover text-center border">
+                <thead class="table-dark"><tr><th>Đoàn Thể Thao</th><th>🥇 Vàng</th><th>🥈 Bạc</th><th>🥉 Đồng</th><th>Điểm Hệ Số</th></tr></thead>
+                <tbody id="standings-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center mt-5 pb-4">
+        <hr class="text-secondary opacity-25 w-75 mx-auto mb-3">
+        <p class="text-muted mb-0" style="font-size: 0.9rem;">
+            &copy; 2026 Đại Hội Thể Thao Xanh Petecbua.<br>
+            <span class="fw-bold" style="color: #0d6efd;">Phát triển bởi BCH Đoàn Cơ sở Xanh Petecbua</span>
+        </p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

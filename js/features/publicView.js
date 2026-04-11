@@ -1,0 +1,569 @@
+import { AppState } from '../core/state.js';
+import { ROUND_NAMES } from '../core/constants.js';
+
+// ==========================================
+// HÀM GỌP GỌI CHUNG CHO TAB KHÁN GIẢ
+// ==========================================
+export function renderPublicViews() {
+    renderBrackets();
+    renderStandings();
+}
+
+// ==========================================
+// 1. RENDER SƠ ĐỒ NHÁNH ĐẤU (BRACKETS)
+// ==========================================
+export function renderBrackets() {
+    const allMatches = AppState.data.matches;
+    const selectedSport = document.getElementById('bracket-sport-filter').value;
+    const stageFilter = document.getElementById('bracket-stage-filter');
+    const container = document.getElementById('all-brackets-container');
+    
+    if (selectedSport) stageFilter.classList.remove('d-none');
+    else stageFilter.classList.add('d-none');
+
+    const sportsObj = {};
+    allMatches.forEach(m => {
+        if (selectedSport && m.sport !== selectedSport) return; 
+        if(!sportsObj[m.sport]) sportsObj[m.sport] = [];
+        sportsObj[m.sport].push(m);
+    });
+
+    let bracketHTML = "";
+
+    for (const [sportName, spMatches] of Object.entries(sportsObj)) {
+        let isFormat3 = spMatches.length > 0 && spMatches.every(m => m.round === ROUND_NAMES.TIME_TRIAL);
+
+        // ----------------------------------------------------
+        // LOGIC HIỂN THỊ: THỂ THỨC 3 (TÍNH ĐIỂM THỜI GIAN THỰC)
+        // ----------------------------------------------------
+        if (isFormat3) {
+            let sorted = spMatches.filter(m => m.is_completed).sort((a, b) => a.score1 - b.score1);
+            let uncompleted = spMatches.filter(m => !m.is_completed);
+            let displayList = [...sorted, ...uncompleted];
+            
+            let isAllDone = uncompleted.length === 0 && sorted.length > 0;
+            let medalAlert = isAllDone 
+                ? `<div class="alert alert-success fw-bold text-center mb-4">🏁 Tất cả đã hoàn thành thi đấu! Đã chốt huy chương chung cuộc.</div>` 
+                : `<div class="alert alert-warning text-center mb-4">⏳ Cuộc thi đang diễn ra...</div>`;
+
+            let trs = displayList.map((m, i) => {
+                let rankHtml = m.is_completed ? (i + 1) : '-';
+                if (isAllDone && i === 0) rankHtml = '🥇 Nhất';
+                else if (isAllDone && i === 1) rankHtml = '🥈 Nhì';
+                else if (isAllDone && i === 2) rankHtml = '🥉 Ba';
+
+                return `
+                <tr class="${isAllDone && i < 3 ? 'table-warning fw-bold' : ''}">
+                    <td class="text-center align-middle">${rankHtml}</td>
+                    <td class="text-start fw-bold align-middle">${m.p1_name} <span class="text-muted fw-normal d-block" style="font-size: 0.8rem">${m.p1_sub}</span></td>
+                    <td class="text-primary fw-bold text-center align-middle" style="font-size: 1.3rem">
+                        ${m.is_completed ? m.score1 : '<span class="text-muted fw-normal" style="font-size: 0.9rem">Chờ thi đấu</span>'}
+                    </td>
+                </tr>`;
+            }).join("");
+
+            bracketHTML += `
+            <div class="sport-section bg-light mb-5 border">
+                <h3 class="text-center text-success mb-4 fw-bold text-uppercase border-bottom border-success pb-2">${sportName}</h3>
+                <div class="col-md-8 mx-auto">
+                    <div class="p-4 bg-white border-top border-4 border-success rounded shadow-sm">
+                        <h5 class="text-center fw-bold mb-3">BẢNG XẾP HẠNG THÀNH TÍCH</h5>
+                        ${medalAlert}
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered align-middle mb-0">
+                                <thead class="table-dark text-center"><tr><th width="15%">Hạng</th><th class="text-start">Đoàn VĐV / VĐV</th><th width="25%">Thời gian (Giây)</th></tr></thead>
+                                <tbody>${trs}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+            continue; // Bỏ qua phần render Bracket bên dưới nếu là Thể thức 3
+        }
+
+        // ----------------------------------------------------
+        // LOGIC HIỂN THỊ: THỂ THỨC 1, 2, 4 (VẼ SƠ ĐỒ NHÁNH ĐẤU)
+        // ----------------------------------------------------
+        const sections = {};
+        let hasGroups = false;
+        let isFormat4Global = spMatches.some(m => m.round.includes("Nhánh") || m.round.includes("Vòng 1 -"));
+
+        // Phân loại trận đấu vào các khu vực (Sections)
+        if (isFormat4Global) {
+            sections["STAGE1"] = [];
+            sections["STAGE2"] = [];
+            spMatches.forEach(m => {
+                if (m.round.includes("Vòng 1")) sections["STAGE1"].push(m);
+                else sections["STAGE2"].push(m);
+            });
+        } else {
+            sections["FINALS"] = [];
+            spMatches.forEach(m => {
+                let matchGroup = m.round.match(/Bảng\s+([A-Za-z0-9]+)/i);
+                if (matchGroup) {
+                    let g = matchGroup[1].toUpperCase();
+                    if(!sections[g]) sections[g] = [];
+                    sections[g].push(m);
+                    hasGroups = true;
+                } else {
+                    sections["FINALS"].push(m);
+                }
+            });
+        }
+
+        // Tạo Option cho bộ lọc (Dropdown)
+        if (selectedSport && stageFilter.options.length <= 1) {
+            if (isFormat4Global) {
+                stageFilter.innerHTML += `<option value="STAGE1">Giai đoạn 1: Nhánh Thắng - Thua</option>`;
+                stageFilter.innerHTML += `<option value="STAGE2" class="fw-bold text-danger">Giai đoạn 2: Vòng Chung Kết</option>`;
+            } else {
+                const gNames = Object.keys(sections).filter(k => k !== "FINALS").sort();
+                gNames.forEach(g => stageFilter.innerHTML += `<option value="${g}">Khu vực Bảng ${g}</option>`);
+                if (sections["FINALS"] && sections["FINALS"].length > 0) {
+                    stageFilter.innerHTML += `<option value="FINALS" class="fw-bold text-danger">Vòng Chung Kết Tổng</option>`;
+                }
+            }
+        }
+
+        let sectionsHTML = `<div class="row g-4 justify-content-center">`;
+        let pStage = stageFilter.value; 
+
+        // [HÀM HELPER NỘI BỘ] - Dựng HTML cho từng Khu Vực
+        const buildSectionHTML = (matches, title, borderColor, sectionType) => {
+            if(matches.length === 0) return "";
+
+            let isFormat4 = (sectionType === 'STAGE1' || sectionType === 'STAGE2' || sectionType === 'F4_ALL');
+            let groupStandingsHTML = "";
+            let groupMatches = matches.filter(m => m.round.includes('Vòng Bảng'));
+            
+            // Xử lý tạo Bảng Xếp Hạng cho Thể thức Vòng Tròn (Thể thức 2)
+            if (groupMatches.length > 0) {
+                let stats = {};
+                matches.forEach(m => {
+                    if (m.p1_name && m.p1_name !== "Chờ XĐ") stats[m.p1_name] = { name: m.p1_name, played: 0, win: 0, loss: 0, pts: 0, diff: 0 };
+                    if (m.p2_name && m.p2_name !== "Chờ XĐ" && !m.is_bye) stats[m.p2_name] = { name: m.p2_name, played: 0, win: 0, loss: 0, pts: 0, diff: 0 };
+                });
+
+                groupMatches.forEach(m => {
+                    if (m.is_completed && !m.is_bye) {
+                        let p1 = stats[m.p1_name], p2 = stats[m.p2_name];
+                        if (p1 && p2) {
+                            p1.played++; p2.played++;
+                            p1.diff += (m.score1 - m.score2);
+                            p2.diff += (m.score2 - m.score1);
+                            if (m.score1 > m.score2) { p1.win++; p1.pts += 3; p2.loss++; }
+                            else if (m.score1 < m.score2) { p2.win++; p2.pts += 3; p1.loss++; }
+                            else { p1.pts += 1; p2.pts += 1; }
+                        }
+                    }
+                });
+
+                let sortedStats = Object.values(stats).sort((a,b) => b.pts - a.pts || b.diff - a.diff);
+                let trs = sortedStats.map((s, i) => `
+                    <tr class="${i < 2 ? 'table-success' : ''}">
+                        <td class="fw-bold">${i+1}</td>
+                        <td class="text-start text-truncate" style="max-width: 130px;" title="${s.name}">${s.name}</td>
+                        <td>${s.played}</td>
+                        <td>${s.win}</td>
+                        <td>${s.loss}</td>
+                        <td>${s.diff > 0 ? '+'+s.diff : s.diff}</td>
+                        <td class="fw-bold text-primary">${s.pts}</td>
+                    </tr>
+                `).join("");
+
+                groupStandingsHTML = `
+                    <div class="mb-3 border border-secondary rounded overflow-hidden shadow-sm">
+                        <div class="bg-dark text-white p-1 text-center fw-bold" style="font-size: 0.8rem">📊 BXH VÒNG TRÒN</div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover text-center mb-0" style="font-size: 0.8rem; white-space: nowrap;">
+                                <thead class="table-light">
+                                    <tr><th>#</th><th class="text-start">VĐV</th><th>Tr</th><th>T</th><th>B</th><th>HS</th><th>Điểm</th></tr>
+                                </thead>
+                                <tbody>${trs}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Phân loại các trận vào từng cột Round (Cột 1, Cột 2...)
+            const roundsMap = new Map();
+            matches.sort((a,b) => a.id - b.id).forEach(m => {
+                let rKey = m.round;
+                if (isFormat4Global) {
+                    if (rKey.includes('Vòng 1 - Trận')) rKey = '1. Vòng 1';
+                    else if (rKey.includes('Vòng 1 (Nhánh thua)')) rKey = '2. Vòng 1 (Nhánh Thua)';
+                    else if (rKey === ROUND_NAMES.SEMIFINAL_1) rKey = '3. Bán Kết 1';
+                    else if (rKey === ROUND_NAMES.SEMIFINAL_2) rKey = '4. Bán Kết 2';
+                    else if (rKey.includes(ROUND_NAMES.THIRD_PLACE)) rKey = '5. Tranh Hạng 3';
+                    else if (rKey === ROUND_NAMES.FINAL) rKey = '6. Chung Kết';
+                    else rKey = '99. ' + rKey;
+                } else {
+                    if(rKey.includes('Vòng Bảng')) rKey = '1. Vòng Bảng';
+                    else if(rKey.includes('Vòng Loại')) rKey = '2. Vòng Loại';
+                    else if(rKey.includes('Tứ kết Bảng')) rKey = '3. Tứ kết Bảng';
+                    else if(rKey.includes('Bán kết Bảng')) rKey = '4. Bán kết Bảng';
+                    else if(rKey.includes('Chung kết Bảng')) rKey = '5. Chung kết Bảng';
+                    else if(rKey.includes(ROUND_NAMES.SEMIFINAL_TOTAL_1) || rKey.includes(ROUND_NAMES.SEMIFINAL_1) || rKey.includes(ROUND_NAMES.SEMIFINAL_2)) rKey = '6. Bán Kết Tổng';
+                    else if(rKey.includes(ROUND_NAMES.THIRD_PLACE)) rKey = '7. Tranh hạng 3';
+                    else if(rKey.includes(ROUND_NAMES.FINAL)) rKey = '8. Chung Kết'; 
+                    else rKey = '99. ' + rKey;
+                }
+                
+                if(!roundsMap.has(rKey)) roundsMap.set(rKey, []);
+                roundsMap.get(rKey).push(m);
+            });
+
+            const sortedRounds = Array.from(roundsMap.keys()).sort();
+            
+            // Hàm vẽ Cột Nhánh đấu (Round Column)
+            const renderRoundColumn = (rName) => {
+                if (!roundsMap.has(rName)) return "";
+                const matchesInRound = roundsMap.get(rName);
+                
+                let cards = matchesInRound.map(m => {
+                    let statusCls = m.is_bye ? "bye-card" : "";
+                    
+                    let p1_pen = (m.score1 === m.score2 && m.is_completed && !m.is_bye && m.penalty1 !== null) ? ` <sup class="text-danger fw-bold">(${m.penalty1})</sup>` : "";
+                    let p2_pen = (m.score1 === m.score2 && m.is_completed && !m.is_bye && m.penalty2 !== null) ? ` <sup class="text-danger fw-bold">(${m.penalty2})</sup>` : "";
+
+                    let scoreTxt = m.is_bye ? "Miễn" : (m.is_completed ? m.score1 + p1_pen : '-');
+                    let scoreTxt2 = m.is_bye ? "Miễn" : (m.is_completed ? m.score2 + p2_pen : '-');
+                    
+                    let p1Name = m.p1_name, p2Name = m.is_bye ? "--- MIỄN ĐẤU ---" : m.p2_name;
+                    let p1Sub = m.p1_sub, p2Sub = m.is_bye ? "" : m.p2_sub;
+
+                    if (isFormat4Global) {
+                        if (p1Name === "Chờ XĐ") { p1Name = "Đang xác định"; p1Sub = "Chờ đối thủ"; }
+                        if (p2Name === "Chờ XĐ" && !m.is_bye) { p2Name = "Đang xác định"; p2Sub = "Chờ đối thủ"; }
+                    } else {
+                        let numGroups = Object.keys(sections).filter(k => k !== "FINALS").length;
+
+                        // Logic thay tên hiển thị thân thiện (Nhất/Nhì bảng) thay vì "Chờ XĐ"
+                        if (p1Name === "Chờ XĐ") {
+                            if (numGroups % 2 !== 0 && numGroups > 0 && !m.round.includes(ROUND_NAMES.FINAL) && !m.round.includes(ROUND_NAMES.THIRD_PLACE)) {
+                                p1Name = "Chờ xác định"; p1Sub = "";
+                            }
+                            else if (m.round.includes(ROUND_NAMES.SEMIFINAL_1)) { p1Name = "Nhất Bảng A"; p1Sub = ""; }
+                            else if (m.round.includes(ROUND_NAMES.SEMIFINAL_2)) { p1Name = "Nhất Bảng B"; p1Sub = ""; }
+                            else if (m.round === ROUND_NAMES.SEMIFINAL_TOTAL_1) { p1Name = "Nhất Bảng A"; p1Sub = ""; }
+                            else if (m.round === ROUND_NAMES.SEMIFINAL_TOTAL_2) { p1Name = "Nhất Bảng C"; p1Sub = ""; }
+                            else if (m.round === ROUND_NAMES.FINAL) { p1Name = "Thắng Bán kết 1"; p1Sub = ""; }
+                            else if (m.round === ROUND_NAMES.THIRD_PLACE) { p1Name = "Thua Bán kết 1"; p1Sub = ""; }
+                            else { p1Name = "Đang chờ..."; p1Sub = "Từ vòng trước"; }
+                        }
+                        
+                        if (p2Name === "Chờ XĐ" && !m.is_bye) {
+                            if (numGroups % 2 !== 0 && numGroups > 0 && !m.round.includes(ROUND_NAMES.FINAL) && !m.round.includes(ROUND_NAMES.THIRD_PLACE)) {
+                                p2Name = "Chờ xác định"; p2Sub = "";
+                            }
+                            else if (m.round.includes(ROUND_NAMES.SEMIFINAL_1)) { p2Name = "Nhì Bảng B"; p2Sub = ""; }
+                            else if (m.round.includes(ROUND_NAMES.SEMIFINAL_2)) { p2Name = "Nhì Bảng A"; p2Sub = ""; }
+                            else if (m.round === ROUND_NAMES.SEMIFINAL_TOTAL_1) { p2Name = "Nhất Bảng B"; p2Sub = ""; }
+                            else if (m.round === ROUND_NAMES.SEMIFINAL_TOTAL_2) { p2Name = "Nhất Bảng D"; p2Sub = ""; }
+                            else if (m.round === ROUND_NAMES.FINAL) { p2Name = "Thắng Bán kết 2"; p2Sub = ""; }
+                            else if (m.round === ROUND_NAMES.THIRD_PLACE) { p2Name = "Thua Bán kết 2"; p2Sub = ""; }
+                            else { p2Name = "Đang chờ..."; p2Sub = "Từ vòng trước"; }
+                        }
+                    }
+
+                    // Đổi màu Nền người thắng
+                    let isP1Win = m.is_completed && (m.score1 > m.score2 || (m.score1 === m.score2 && m.penalty1 > m.penalty2));
+                    let isP2Win = m.is_completed && (m.score2 > m.score1 || (m.score1 === m.score2 && m.penalty2 > m.penalty1));
+
+                    let p1Bg = isP1Win || m.is_bye ? "bg-success-subtle rounded px-2" : "px-2";
+                    let p2Bg = isP2Win ? "bg-success-subtle rounded px-2" : "px-2";
+
+                    let dateBadge = m.match_date ? `<div class="text-center text-primary fw-bold bg-primary-subtle rounded mb-1 mx-auto px-2 py-1" style="font-size: 0.7rem; width: fit-content;">🕒 ${m.match_date}</div>` : "";
+
+                    return `<div class="match-card ${statusCls}">
+                        <div class="text-center fw-bold mb-1" style="font-size: 0.75rem; color: #dc3545">${m.round}</div>
+                        ${dateBadge} <div class="player ${p1Bg} border-bottom pb-1 mb-1">
+                            <div><strong>${p1Name}</strong><span class="text-muted d-block" style="font-size:0.7rem">${p1Sub}</span></div>
+                            <div class="score">${scoreTxt}</div>
+                        </div>
+                        <div class="player border-0 ${p2Bg} pt-1">
+                            <div><strong>${p2Name}</strong><span class="text-muted d-block" style="font-size:0.7rem">${p2Sub}</span></div>
+                            <div class="score">${scoreTxt2}</div>
+                        </div>
+                    </div>`;
+                }).join("");
+                
+                let layoutClass = rName.includes('Vòng Bảng') ? 'd-flex flex-wrap gap-2 justify-content-center' : '';
+                return `<div class="round"><div class="text-center fw-bold mb-2 bg-light border rounded text-secondary py-1" style="font-size: 0.8rem">${rName.replace(/^(\d+[a-z]?\.\s)/, '')}</div><div class="${layoutClass}">${cards}</div></div>`;
+            };
+
+            let roundsHTML = "";
+
+            // Lắp ráp Layout
+            if (isFormat4) {
+                let htmlPart1 = "", htmlPart2 = "";
+
+                if (sectionType === 'STAGE1' || sectionType === 'F4_ALL') {
+                    let part1Rounds = ['1. Vòng 1', '2. Vòng 1 (Nhánh Thua)'];
+                    htmlPart1 = part1Rounds.map(renderRoundColumn).join("");
+                    if (sectionType === 'STAGE1') roundsHTML = `<div class="bracket m-0 p-0" style="min-width: max-content;">${htmlPart1}</div>`;
+                }
+
+                if (sectionType === 'STAGE2' || sectionType === 'F4_ALL') {
+                    let bk1 = renderRoundColumn('3. Bán Kết 1');
+                    let bk2 = renderRoundColumn('4. Bán Kết 2');
+                    let third = renderRoundColumn('5. Tranh Hạng 3');
+                    let final = renderRoundColumn('6. Chung Kết');
+                    
+                    htmlPart2 = `
+                        <div class="d-flex flex-column justify-content-center gap-4">
+                            ${bk1}
+                            ${bk2}
+                        </div>
+                        ${third}
+                        ${final}
+                    `;
+                    if (sectionType === 'STAGE2') roundsHTML = `<div class="bracket m-0 p-0" style="min-width: max-content;">${htmlPart2}</div>`;
+                }
+
+                if (sectionType === 'F4_ALL') {
+                    roundsHTML = `
+                        <div class="mb-5">
+                            <h6 class="text-primary fw-bold mb-3 border-bottom pb-2">📂 GIAI ĐOẠN 1: PHÂN NHÁNH THẮNG - THUA</h6>
+                            <div class="bracket m-0 p-0" style="min-width: max-content;">${htmlPart1}</div>
+                        </div>
+                        <div class="mt-4 pt-4 border-top border-3 border-dark">
+                            <h6 class="text-danger fw-bold mb-3 border-bottom pb-2">🏆 GIAI ĐOẠN 2: VÒNG CHUNG KẾT </h6>
+                            <div class="bracket m-0 p-0" style="min-width: max-content;">${htmlPart2}</div>
+                        </div>
+                    `;
+                }
+            } else {
+                sortedRounds.forEach(rName => {
+                    roundsHTML += renderRoundColumn(rName);
+                });
+            }
+
+            return `
+            <div class="col-12 col-xl-auto mb-3">
+                <div class="p-3 bg-white border-top border-4 ${borderColor} rounded shadow-sm">
+                    <h5 class="text-center fw-bold mb-3 text-dark">${title}</h5>
+                    ${groupStandingsHTML}
+                    <div class="bracket-container">
+                        <div class="${isFormat4 ? '' : 'bracket'} m-0 p-0" style="min-width: max-content;">
+                            ${roundsHTML}
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        };
+
+        // Quyết định hiển thị khu vực nào tùy thuộc vào bộ lọc Stage
+        if (isFormat4Global) {
+            if (pStage === "ALL") {
+                sectionsHTML += buildSectionHTML(spMatches, `SƠ ĐỒ NHÁNH ĐẤU`, 'border-dark', 'F4_ALL');
+            } else if (pStage === "STAGE1") {
+                sectionsHTML += buildSectionHTML(sections["STAGE1"], `📂 GIAI ĐOẠN 1: PHÂN NHÁNH THẮNG - THUA`, 'border-primary', 'STAGE1');
+            } else if (pStage === "STAGE2") {
+                sectionsHTML += buildSectionHTML(sections["STAGE2"], `🏆 GIAI ĐOẠN 2: VÒNG CHUNG KẾT`, 'border-danger', 'STAGE2');
+            }
+        } else {
+            const groupNames = Object.keys(sections).filter(k => k !== "FINALS").sort();
+            
+            for (let g of groupNames) {
+                if (pStage === "ALL" || pStage === g) {
+                    sectionsHTML += buildSectionHTML(sections[g], `KHU VỰC BẢNG ${g}`, 'border-primary', 'GROUP');
+                }
+            }
+
+            if (sections["FINALS"] && sections["FINALS"].length > 0) {
+                if (pStage === "ALL" || pStage === "FINALS") {
+                    let title = hasGroups ? `🏆 VÒNG CHUNG KẾT TỔNG` : `🏆 VÒNG CHUNG KẾT`;
+                    sectionsHTML += buildSectionHTML(sections["FINALS"], title, 'border-danger', 'FINALS');
+                }
+            }
+        }
+
+        sectionsHTML += `</div>`;
+        bracketHTML += `<div class="sport-section bg-light mb-5 border"><h3 class="text-center text-success mb-4 fw-bold text-uppercase border-bottom border-success pb-2">${sportName}</h3>${sectionsHTML}</div>`;
+    }
+    container.innerHTML = bracketHTML || "<div class='alert alert-secondary text-center mt-3'>Chưa có lịch thi đấu. Hãy sang tab Ban Tổ Chức để thiết lập!</div>";
+}
+
+// ==========================================
+// 2. RENDER BẢNG TỔNG HỢP KẾT QUẢ (STANDINGS)
+// ==========================================
+export function renderStandings() {
+    const { standings: globalStandings, matches: allMatches, sportsList } = AppState.data;
+    const selectedSport = document.getElementById('standings-sport-filter').value;
+    const tbody = document.getElementById('standings-body');
+
+    if (!selectedSport) {
+        if(globalStandings.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-muted py-3">Bảng tổng sắp chưa có dữ liệu.</td></tr>`; return;
+        }
+        tbody.innerHTML = globalStandings.map(t => `<tr><td class="text-start fw-bold align-middle">${t.name}</td><td class="align-middle">${t.gold}</td><td class="align-middle">${t.silver}</td><td class="align-middle">${t.bronze}</td><td class="text-primary fw-bold align-middle">${t.total}</td></tr>`).join("");
+        return;
+    }
+
+    const sportInfo = sportsList.find(s => s.name === selectedSport);
+    const isParent = sportInfo && sportInfo.children && sportInfo.children.length > 0;
+    let map = {};
+
+    const getMedalsOfSport = (spMatches) => {
+        let res = { gold: null, silver: null, bronze: [], allDone: false };
+        if (spMatches.length === 0) return res;
+
+        const isFormat3 = spMatches.every(m => m.round === "Thi đấu tính điểm chung");
+        
+        if (isFormat3) {
+            res.allDone = spMatches.every(m => m.is_completed);
+            if (res.allDone) {
+                let sorted = [...spMatches].sort((a, b) => a.score1 - b.score1);
+                if (sorted[0]) res.gold = { name: sorted[0].p1_name, sub: sorted[0].p1_sub };
+                if (sorted[1]) res.silver = { name: sorted[1].p1_name, sub: sorted[1].p1_sub };
+                if (sorted[2]) res.bronze.push({ name: sorted[2].p1_name, sub: sorted[2].p1_sub });
+            }
+        } else {
+            res.allDone = spMatches.every(m => m.is_completed || m.is_bye);
+            const final = spMatches.find(m => (m.round === "Chung kết" || m.round === "Chung kết Tổng") && m.is_completed);
+            const thirdMatch = spMatches.find(m => m.round === "Tranh hạng 3" && m.is_completed);
+            
+            const getWinnerInfo = (m, getWin) => {
+                if (!m) return null;
+                let isP1Win = m.score1 > m.score2 || (m.score1 === m.score2 && m.penalty1 > m.penalty2);
+                let winData = isP1Win ? { name: m.p1_name, sub: m.p1_sub } : { name: m.p2_name, sub: m.p2_sub };
+                let loseData = isP1Win ? { name: m.p2_name, sub: m.p2_sub } : { name: m.p1_name, sub: m.p1_sub };
+                return getWin ? winData : loseData;
+            };
+
+            if (final) {
+                res.gold = getWinnerInfo(final, true);
+                res.silver = getWinnerInfo(final, false);
+            }
+            if (thirdMatch) {
+                res.bronze.push(getWinnerInfo(thirdMatch, true));
+            } else {
+                const semis = spMatches.filter(m => m.round.includes("Bán kết") && m.is_completed);
+                semis.forEach(bk => { res.bronze.push(getWinnerInfo(bk, false)); });
+            }
+        }
+        return res;
+    };
+
+    const getDelegationName = (medalObj) => {
+        if (!medalObj) return null;
+        if (medalObj.sub === "Môn Tập Thể" || !medalObj.sub) return medalObj.name;
+        return medalObj.sub; 
+    };
+
+    // --- LOGIC VẼ BẢNG: NẾU LÀ MÔN CHA ---
+    if (isParent) {
+        let allChildrenDone = true;
+
+        sportInfo.children.forEach(cName => {
+            const cMatches = allMatches.filter(m => m.sport === cName);
+            
+            // 1. TÌM HỆ SỐ CỦA MÔN CON TỪ DANH SÁCH MÔN THỂ THAO
+            const cSportInfo = sportsList.find(s => s.name === cName);
+            const ratio = cSportInfo && cSportInfo.ratio ? parseFloat(cSportInfo.ratio) : 1.0;
+
+            if (cMatches.length === 0 || cMatches.some(m => !m.is_completed && !m.is_bye)) {
+                allChildrenDone = false;
+            }
+
+            let medals = getMedalsOfSport(cMatches);
+            
+            let gDel = getDelegationName(medals.gold);
+            let sDel = getDelegationName(medals.silver);
+            
+            // 2. NHÂN ĐIỂM VỚI HỆ SỐ TRƯỚC KHI CỘNG VÀO TỔNG ĐIỂM
+            if (gDel && gDel !== "Chờ XĐ") {
+                map[gDel] = map[gDel] || { name: gDel, sub: "", pts: 0, g: 0, s: 0, b: 0 };
+                map[gDel].pts += (3 * ratio); 
+                map[gDel].g += 1;
+            }
+            if (sDel && sDel !== "Chờ XĐ") {
+                map[sDel] = map[sDel] || { name: sDel, sub: "", pts: 0, g: 0, s: 0, b: 0 };
+                map[sDel].pts += (2 * ratio); 
+                map[sDel].s += 1;
+            }
+            medals.bronze.forEach(b => {
+                let bDel = getDelegationName(b);
+                if (bDel && bDel !== "Chờ XĐ") {
+                    map[bDel] = map[bDel] || { name: bDel, sub: "", pts: 0, g: 0, s: 0, b: 0 };
+                    map[bDel].pts += (1 * ratio); 
+                    map[bDel].b += 1;
+                }
+            });
+        });
+
+        // Xếp hạng: Xét tuần tự Điểm -> Vàng -> Bạc -> Đồng
+        let arr = Object.values(map).sort((a,b) => b.pts - a.pts || b.g - a.g || b.s - a.s || b.b - a.b);
+        
+        let currentRank = 1;
+        for (let i = 0; i < arr.length; i++) {
+            if (i > 0) {
+                let prev = arr[i - 1];
+                let curr = arr[i];
+                let isTie = (curr.pts === prev.pts && curr.g === prev.g && curr.s === prev.s && curr.b === prev.b);
+                if (!isTie) {
+                    currentRank++;
+                }
+            }
+            arr[i].finalRank = currentRank; 
+        }
+
+        tbody.innerHTML = arr.length === 0 ? 
+            `<tr><td colspan="5" class="text-muted py-3">⏳ Đang chờ kết quả từ các môn con (${sportInfo.children.join(', ')})...</td></tr>` : 
+            arr.map((t) => {
+                let rankStr = '<span class="text-secondary fw-normal">⏳ Đang thi đấu...</span>';
+                
+                if (allChildrenDone) {
+                    if (t.finalRank === 1) rankStr = '🥇 Vàng Toàn Năng';
+                    else if (t.finalRank === 2) rankStr = '🥈 Bạc Toàn Năng';
+                    else if (t.finalRank === 3) rankStr = '🥉 Đồng Toàn Năng';
+                    else rankStr = '-';
+                }
+                
+                return `<tr>
+                    <td class="text-start fw-bold align-middle">${t.name}</td>
+                    <td class="align-middle fw-bold text-warning" style="font-size: 1.1rem">${t.g}</td>
+                    <td class="align-middle fw-bold text-secondary" style="font-size: 1.1rem">${t.s}</td>
+                    <td class="align-middle fw-bold" style="color: #cd7f32; font-size: 1.1rem">${t.b}</td>
+                    <td class="align-middle">
+                        <span class="text-primary fw-bold d-block" style="font-size: 1.1rem">${t.pts} điểm</span>
+                        <span class="text-danger fw-bold d-block mt-1" style="font-size: 0.85rem;">${rankStr}</span>
+                    </td>
+                </tr>`;
+            }).join("");
+        return;
+    }
+
+    // --- LOGIC MÔN BÌNH THƯỜNG / MÔN CON ---
+    const spMatches = allMatches.filter(m => m.sport === selectedSport);
+    let medals = getMedalsOfSport(spMatches);
+
+    if (medals.gold && medals.gold.name !== "Chờ XĐ") map[medals.gold.name] = { ...medals.gold, gold: 1, silver: 0, bronze: 0 };
+    if (medals.silver && medals.silver.name !== "Chờ XĐ") {
+        map[medals.silver.name] = map[medals.silver.name] || { ...medals.silver, gold: 0, silver: 0, bronze: 0 };
+        map[medals.silver.name].silver = 1;
+    }
+    medals.bronze.forEach(b => {
+        if (b && b.name !== "Chờ XĐ") {
+            map[b.name] = map[b.name] || { ...b, gold: 0, silver: 0, bronze: 0 };
+            map[b.name].bronze = 1;
+        }
+    });
+
+    let arr = Object.values(map).sort((a,b) => b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze);
+    
+    tbody.innerHTML = arr.length === 0 ? 
+        `<tr><td colspan="5" class="text-muted py-3">⏳ Chưa có kết quả Huy chương (Chờ hoàn tất thi đấu)</td></tr>` : 
+        arr.map(t => {
+            let subHtml = t.sub ? `<span class="text-muted fw-normal d-block mt-1" style="font-size: 0.85rem; color: #6c757d;">(${t.sub})</span>` : '';
+            return `<tr>
+                <td class="text-start fw-bold align-middle">${t.name} ${subHtml}</td>
+                <td class="align-middle">${t.gold}</td>
+                <td class="align-middle">${t.silver}</td>
+                <td class="align-middle">${t.bronze}</td>
+                <td class="text-secondary align-middle">-</td>
+            </tr>`;
+        }).join("");
+}
