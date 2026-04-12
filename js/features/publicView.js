@@ -387,7 +387,7 @@ export function renderBrackets() {
     const scrollPositions = Array.from(oldContainers).map(div => div.scrollLeft);
 
     // 2. TIẾN HÀNH ĐẬP ĐI XÂY LẠI HTML MỚI (Lấy dữ liệu mới nhất)
-    container.innerHTML = bracketHTML || "<div class='alert alert-secondary text-center mt-3'>Chưa có lịch thi đấu. Hãy sang tab Ban Tổ Chức để thiết lập!</div>";
+    container.innerHTML = bracketHTML || "<div class='alert alert-secondary text-center mt-3'>Chưa có lịch thi đấu. Hãy chờ Ban Tổ Chức thiết lập!</div>";
 
     // 3. XÂY XONG: Tìm lại các bảng mới vừa tạo và gán lại vị trí cuộn cũ cho chúng
     const newContainers = container.querySelectorAll('.bracket-container');
