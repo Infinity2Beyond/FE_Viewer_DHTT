@@ -30,3 +30,21 @@ body {
 
 .sport-section { background: #f8f9fa; border-radius: 10px; padding: 20px; margin-bottom: 30px; border: 1px solid #e9ecef; }
 .group-card { min-height: 150px; }
+
+.nav-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 1050; 
+    background-color: #fdfcf0; 
+    padding-top: 10px; 
+    margin-top: -10px; 
+}
+
+#bracket > .bg-light.rounded.border,
+#standings > .bg-light.rounded.border {
+    position: sticky;
+    top: 100px; 
+    z-index: 1040; 
+    
+    box-shadow: 0 4px 15px -3px rgba(0,0,0,0.15) !important; 
+}
