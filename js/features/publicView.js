@@ -1,5 +1,5 @@
 import { AppState } from '../core/state.js';
-import { ROUND_NAMES } from '../core/constants.js';
+import { ROUND_NAMES, TFT_POINTS } from '../core/constants.js';
 
 // ==========================================
 // HÀM GỌP GỌI CHUNG CHO TAB KHÁN GIẢ
@@ -109,6 +109,164 @@ export function renderBrackets() {
                     sections["FINALS"].push(m);
                 }
             });
+        }
+
+        let isFormatTFT = spMatches.some(m => m.p2_name === "Lobby");
+        // ----------------------------------------------------
+        // LOGIC HIỂN THỊ: THỂ THỨC 5 (TFT - ĐẤU TRƯỜNG CHÂN LÝ)
+        // ----------------------------------------------------
+        if (isFormatTFT) {
+            let tftHTML = "";
+            let groups = { "Chung Kết": [] }; 
+            
+            spMatches.forEach(m => {
+                if (m.round.includes("Chung Kết")) {
+                    groups["Chung Kết"].push(m);
+                } else {
+                    let matchGroup = m.round.match(/Bảng\s+([A-Za-z0-9]+)/i);
+                    if (matchGroup) {
+                        let gName = "Bảng " + matchGroup[1].toUpperCase();
+                        if (!groups[gName]) groups[gName] = [];
+                        groups[gName].push(m);
+                    }
+                }
+            });
+
+            if (selectedSport && stageFilter.options.length <= 1) {
+                stageFilter.innerHTML += `<option value="QUALIFIERS">⚔️ Giai đoạn 1: Vòng Loại</option>`;
+                stageFilter.innerHTML += `<option value="FINALS" class="fw-bold text-danger">🏆 Giai đoạn 2: Vòng Chung Kết</option>`;
+            }
+            let pStage = stageFilter.value; // Đọc xem khán giả đang chọn xem cái gì
+
+            const calculateTFTStandings = (matchesList, isFinals = false) => {
+                let playerStats = {};
+                
+                matchesList.forEach(m => {
+                    let pName = m.p1_name;
+
+                    // 1. LUÔN KHỞI TẠO TUYỂN THỦ (Dù đã đánh hay chưa đánh)
+                    if (!playerStats[pName]) {
+                        playerStats[pName] = { 
+                            name: pName, 
+                            sub: m.p1_sub, 
+                            history: {}, 
+                            totalPoints: 0, 
+                            top1Count: 0, 
+                            lastMatchRank: 99, 
+                            isCheckmate: false, 
+                            isChampion: false,
+                            latestMatchNum: 0
+                        };
+                    }
+
+                    // 2. NẾU TRẬN NÀY CHƯA ĐÁNH, DỪNG LẠI (Không cộng điểm)
+                    if (!m.is_completed) return;
+
+                    // 3. NẾU ĐÃ ĐÁNH, BẮT ĐẦU TÍNH ĐIỂM NHƯ BÌNH THƯỜNG
+                    let rank = parseInt(m.score1);
+                    let matchNum = parseInt(m.round.match(/Trận\s+(\d+)/i)?.[1] || 0);
+
+                    let pointsEarned = TFT_POINTS[rank] || 0;
+                    playerStats[pName].history[matchNum] = { rank, points: pointsEarned };
+                    
+                    if (!isFinals) {
+                        playerStats[pName].totalPoints += pointsEarned;
+                        if (rank === 1) playerStats[pName].top1Count += 1;
+                        // Lưu lại rank của trận gần nhất để xử lý Tie-breaker
+                        if (matchNum > playerStats[pName].latestMatchNum) {
+                            playerStats[pName].lastMatchRank = rank;
+                            playerStats[pName].latestMatchNum = matchNum;
+                        }
+                    }
+                });
+
+                let players = Object.values(playerStats);
+                let championFound = false;
+
+                // --- XỬ LÝ CHECKMATE VÒNG CHUNG KẾT (Giữ nguyên) ---
+                if (isFinals && players.length > 0) {
+                    for (let roundNum = 1; roundNum <= 5; roundNum++) {
+                        if (championFound) break; 
+                        players.forEach(p => {
+                            if (p.history[roundNum]) {
+                                let matchRank = p.history[roundNum].rank;
+                                let matchPoints = p.history[roundNum].points;
+                                if (matchRank === 1 && p.totalPoints >= 20) { p.isChampion = true; championFound = true; }
+                                p.totalPoints += matchPoints;
+                                if (matchRank === 1) p.top1Count += 1;
+                                p.lastMatchRank = matchRank;
+                            }
+                        });
+                    }
+                }
+
+                // --- SẮP XẾP (Giữ nguyên) ---
+                players.sort((a, b) => {
+                    if (a.isChampion) return -1;
+                    if (b.isChampion) return 1;
+                    if (b.totalPoints !== a.totalPoints) return b.totalPoints - a.totalPoints; 
+                    if (b.top1Count !== a.top1Count) return b.top1Count - a.top1Count;       
+                    return a.lastMatchRank - b.lastMatchRank;                                
+                });
+                
+                return players;
+            };
+
+            for (const [gName, gMatches] of Object.entries(groups)) {
+                if (gMatches.length === 0) continue;
+                let isFinals = gName === "Chung Kết";
+
+                if (pStage === "QUALIFIERS" && isFinals) continue; // Đang xem Vòng loại -> Bỏ qua Chung Kết
+                if (pStage === "FINALS" && !isFinals) continue;
+
+                let standings = calculateTFTStandings(gMatches, isFinals);
+                let numMatches = isFinals ? 5 : 3;
+
+                let matchCols = "";
+                for(let i=1; i<=numMatches; i++) matchCols += `<th width="8%">T${i}</th>`;
+
+                let trs = standings.map((p, index) => {
+                    let historyHtml = "";
+                    for(let i=1; i<=numMatches; i++) {
+                        let r = p.history[i] ? p.history[i].rank : "-";
+                        let badge = r === 1 ? 'bg-warning text-dark border border-dark' : (r <= 4 ? 'bg-info text-white' : 'bg-light text-muted');
+                        historyHtml += `<td>${r !== "-" ? `<span class="badge ${badge} w-100">${r}</span>` : '-'}</td>`;
+                    }
+
+                    let rowClass = "", rankBadge = index + 1;
+                    let checkmateIcon = p.totalPoints >= 20 && isFinals && !p.isChampion ? '🔥 <span style="font-size: 0.7rem" class="text-danger">CHECKMATE</span>' : '';
+
+                    if (p.isChampion) { rowClass = "table-warning fw-bold border-warning border-2"; rankBadge = "🥇 Vàng"; } 
+                    else if (isFinals && index === 1 && standings.some(x => x.isChampion)) { rowClass = "table-secondary fw-bold"; rankBadge = "🥈 Bạc"; } 
+                    else if (isFinals && index === 2 && standings.some(x => x.isChampion)) { rowClass = "table-success fw-bold"; rankBadge = "🥉 Đồng"; } 
+                    else if (!isFinals && index < 2) { rowClass = "table-success"; checkmateIcon = '<span class="badge bg-success">Vé Chung Kết</span>'; }
+
+                    return `<tr class="${rowClass} align-middle">
+                        <td class="fw-bold">${rankBadge}</td>
+                        <td class="text-start fw-bold">${p.name} <span class="text-muted d-block fw-normal" style="font-size: 0.75rem">${p.sub}</span></td>
+                        ${historyHtml}
+                        <td class="fw-bold text-success">${p.top1Count}</td>
+                        <td class="fw-bold text-primary" style="font-size: 1.2rem">${p.totalPoints} <br>${checkmateIcon}</td>
+                    </tr>`;
+                }).join("");
+
+                let headerColor = isFinals ? "bg-danger text-white" : "bg-dark text-white";
+                tftHTML += `
+                <div class="col-12 col-xl-6 mb-4">
+                    <div class="border rounded shadow-sm bg-white overflow-hidden">
+                        <div class="${headerColor} p-2 text-center fw-bold text-uppercase">${isFinals ? '🏆 CHUNG KẾT (Cán mốc 20Đ -> Checkmate)' : '⚔️ VÒNG LOẠI ' + gName}</div>
+                        <div class="table-responsive">
+                            <table class="table table-hover text-center mb-0" style="font-size: 0.9rem;">
+                                <thead class="table-light"><tr><th width="10%">Hạng</th><th class="text-start">Cờ thủ</th>${matchCols}<th width="10%">Số Top 1</th><th width="15%">Tổng Điểm</th></tr></thead>
+                                <tbody>${trs.length > 0 ? trs : '<tr><td colspan="10" class="text-muted">Chưa có dữ liệu thi đấu</td></tr>'}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            bracketHTML += `<div class="sport-section bg-light mb-5 border"><h3 class="text-center text-primary mb-4 fw-bold text-uppercase border-bottom border-primary pb-2">♟️ ĐẤU TRƯỜNG CHÂN LÝ - ${sportName} ♟️</h3><div class="row justify-content-center">${tftHTML}</div></div>`;
+            continue; 
         }
 
         // Tạo Option cho bộ lọc (Dropdown)
@@ -383,19 +541,7 @@ export function renderBrackets() {
         sectionsHTML += `</div>`;
         bracketHTML += `<div class="sport-section bg-light mb-5 border"><h3 class="text-center text-success mb-4 fw-bold text-uppercase border-bottom border-success pb-2">${sportName}</h3>${sectionsHTML}</div>`;
     }
-    const oldContainers = container.querySelectorAll('.bracket-container');
-    const scrollPositions = Array.from(oldContainers).map(div => div.scrollLeft);
-
-    // 2. TIẾN HÀNH ĐẬP ĐI XÂY LẠI HTML MỚI (Lấy dữ liệu mới nhất)
-    container.innerHTML = bracketHTML || "<div class='alert alert-secondary text-center mt-3'>Chưa có lịch thi đấu. Hãy chờ Ban Tổ Chức thiết lập!</div>";
-
-    // 3. XÂY XONG: Tìm lại các bảng mới vừa tạo và gán lại vị trí cuộn cũ cho chúng
-    const newContainers = container.querySelectorAll('.bracket-container');
-    newContainers.forEach((div, index) => {
-        if (scrollPositions[index] !== undefined) {
-            div.scrollLeft = scrollPositions[index];
-        }
-    });
+    container.innerHTML = bracketHTML || "<div class='alert alert-secondary text-center mt-3'>Chưa có lịch thi đấu. Hãy sang tab Ban Tổ Chức để thiết lập!</div>";
 }
 
 // ==========================================
@@ -423,6 +569,7 @@ export function renderStandings() {
         if (spMatches.length === 0) return res;
 
         const isFormat3 = spMatches.every(m => m.round === "Thi đấu tính điểm chung");
+        const isFormatTFT = spMatches.some(m => m.p2_name === "Lobby"); // Bổ sung nhận diện TFT
         
         if (isFormat3) {
             res.allDone = spMatches.every(m => m.is_completed);
@@ -432,7 +579,67 @@ export function renderStandings() {
                 if (sorted[1]) res.silver = { name: sorted[1].p1_name, sub: sorted[1].p1_sub };
                 if (sorted[2]) res.bronze.push({ name: sorted[2].p1_name, sub: sorted[2].p1_sub });
             }
+        } else if (isFormatTFT) {
+            // ==========================================
+            // LOGIC LẤY HUY CHƯƠNG CHO TFT (CHECKMATE)
+            // ==========================================
+            const finals = spMatches.filter(m => m.round.includes("Chung Kết"));
+            if (finals.length === 0) return res;
+
+            let stats = {};
+            finals.forEach(m => {
+                if (!m.is_completed) return;
+                let pName = m.p1_name;
+                if (!stats[pName]) stats[pName] = { name: pName, sub: m.p1_sub, history: {}, pts: 0, top1: 0, lastRank: 99 };
+                
+                let rank = parseInt(m.score1);
+                let matchNum = parseInt(m.round.match(/Trận\s+(\d+)/i)?.[1] || 0);
+                stats[pName].history[matchNum] = { rank, pts: TFT_POINTS[rank] || 0 };
+            });
+
+            let players = Object.values(stats);
+            let champion = null;
+
+            // Mô phỏng Checkmate
+            for (let i = 1; i <= 5; i++) {
+                if (champion) break;
+                players.forEach(p => {
+                    if (p.history[i]) {
+                        let r = p.history[i].rank;
+                        let pts = p.history[i].pts;
+                        if (r === 1 && p.pts >= 20) {
+                            p.isChampion = true;
+                            champion = p;
+                        }
+                        p.pts += pts;
+                        if (r === 1) p.top1 += 1;
+                        p.lastRank = r;
+                    }
+                });
+            }
+
+            // Sắp xếp y hệt nhánh đấu
+            players.sort((a, b) => {
+                if (a.isChampion) return -1;
+                if (b.isChampion) return 1;
+                if (b.pts !== a.pts) return b.pts - a.pts;
+                if (b.top1 !== a.top1) return b.top1 - a.top1;
+                return a.lastRank - b.lastRank;
+            });
+
+            // Kiểm tra xem đã kết thúc giải chưa (Có người vô địch HOẶC đánh đủ 5 trận)
+            let allFinalsDone = finals.length > 0 && finals.every(m => m.is_completed);
+            res.allDone = champion !== null || allFinalsDone;
+
+            if (res.allDone && players.length > 0) {
+                res.gold = { name: players[0].name, sub: players[0].sub };
+                if (players.length > 1) res.silver = { name: players[1].name, sub: players[1].sub };
+                if (players.length > 2) res.bronze.push({ name: players[2].name, sub: players[2].sub });
+            }
         } else {
+            // ==========================================
+            // LOGIC MẶC ĐỊNH (THỂ THỨC 1, 2, 4)
+            // ==========================================
             res.allDone = spMatches.every(m => m.is_completed || m.is_bye);
             const final = spMatches.find(m => (m.round === "Chung kết" || m.round === "Chung kết Tổng") && m.is_completed);
             const thirdMatch = spMatches.find(m => m.round === "Tranh hạng 3" && m.is_completed);
@@ -528,9 +735,9 @@ export function renderStandings() {
                 let rankStr = '<span class="text-secondary fw-normal">⏳ Đang thi đấu...</span>';
                 
                 if (allChildrenDone) {
-                    if (t.finalRank === 1) rankStr = '🥇 Vàng Toàn Năng';
-                    else if (t.finalRank === 2) rankStr = '🥈 Bạc Toàn Năng';
-                    else if (t.finalRank === 3) rankStr = '🥉 Đồng Toàn Năng';
+                    if (t.finalRank === 1) rankStr = '🥇 Vàng';
+                    else if (t.finalRank === 2) rankStr = '🥈 Bạc';
+                    else if (t.finalRank === 3) rankStr = '🥉 Đồng';
                     else rankStr = '-';
                 }
                 
