@@ -1,7 +1,5 @@
 export const CONFIG = {
-    API_BASE_URL: (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") 
-        ? "http://127.0.0.1:8000" 
-        : "https://your-production-api.render.com", 
+    API_BASE_URL: "https://be-daihoithethao.onrender.com"  
 };
 
 // Các hằng số về tên vòng đấu
