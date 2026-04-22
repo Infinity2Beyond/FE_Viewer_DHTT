@@ -140,51 +140,23 @@ export function renderBrackets() {
 
             const calculateTFTStandings = (matchesList, isFinals = false) => {
                 let playerStats = {};
-                
                 matchesList.forEach(m => {
                     let pName = m.p1_name;
-
-                    // 1. LUÔN KHỞI TẠO TUYỂN THỦ (Dù đã đánh hay chưa đánh)
                     if (!playerStats[pName]) {
-                        playerStats[pName] = { 
-                            name: pName, 
-                            sub: m.p1_sub, 
-                            history: {}, 
-                            totalPoints: 0, 
-                            top1Count: 0, 
-                            lastMatchRank: 99, 
-                            isCheckmate: false, 
-                            isChampion: false,
-                            latestMatchNum: 0
-                        };
+                        playerStats[pName] = { name: pName, sub: m.p1_sub, history: {}, totalPoints: 0, top1Count: 0, lastMatchRank: 99, isCheckmate: false, isChampion: false };
                     }
-
-                    // 2. NẾU TRẬN NÀY CHƯA ĐÁNH, DỪNG LẠI (Không cộng điểm)
                     if (!m.is_completed) return;
-
-                    // 3. NẾU ĐÃ ĐÁNH, BẮT ĐẦU TÍNH ĐIỂM NHƯ BÌNH THƯỜNG
+                    
                     let rank = parseInt(m.score1);
                     let matchNum = parseInt(m.round.match(/Trận\s+(\d+)/i)?.[1] || 0);
-
-                    let pointsEarned = TFT_POINTS[rank] || 0;
-                    playerStats[pName].history[matchNum] = { rank, points: pointsEarned };
-                    
-                    if (!isFinals) {
-                        playerStats[pName].totalPoints += pointsEarned;
-                        if (rank === 1) playerStats[pName].top1Count += 1;
-                        // Lưu lại rank của trận gần nhất để xử lý Tie-breaker
-                        if (matchNum > playerStats[pName].latestMatchNum) {
-                            playerStats[pName].lastMatchRank = rank;
-                            playerStats[pName].latestMatchNum = matchNum;
-                        }
-                    }
+                    playerStats[pName].history[matchNum] = { rank, points: TFT_POINTS[rank] || 0 };
                 });
 
                 let players = Object.values(playerStats);
                 let championFound = false;
 
-                // --- XỬ LÝ CHECKMATE VÒNG CHUNG KẾT (Giữ nguyên) ---
-                if (isFinals && players.length > 0) {
+                // ÁP DỤNG CHECKMATE CHO CẢ VÒNG LOẠI LẪN CHUNG KẾT
+                if (players.length > 0) {
                     for (let roundNum = 1; roundNum <= 5; roundNum++) {
                         if (championFound) break; 
                         players.forEach(p => {
@@ -200,7 +172,6 @@ export function renderBrackets() {
                     }
                 }
 
-                // --- SẮP XẾP (Giữ nguyên) ---
                 players.sort((a, b) => {
                     if (a.isChampion) return -1;
                     if (b.isChampion) return 1;
@@ -208,19 +179,20 @@ export function renderBrackets() {
                     if (b.top1Count !== a.top1Count) return b.top1Count - a.top1Count;       
                     return a.lastMatchRank - b.lastMatchRank;                                
                 });
-                
                 return players;
             };
 
             for (const [gName, gMatches] of Object.entries(groups)) {
                 if (gMatches.length === 0) continue;
+                if (pStage === "QUALIFIERS" && gName === "Chung Kết") continue;
+                if (pStage === "FINALS" && gName !== "Chung Kết") continue;
+
                 let isFinals = gName === "Chung Kết";
-
-                if (pStage === "QUALIFIERS" && isFinals) continue; // Đang xem Vòng loại -> Bỏ qua Chung Kết
-                if (pStage === "FINALS" && !isFinals) continue;
-
+                // BỔ SUNG: Kiểm tra xem bảng này đã có trận nào nhập điểm chưa
+                let hasStarted = gMatches.some(m => m.is_completed); 
+                
                 let standings = calculateTFTStandings(gMatches, isFinals);
-                let numMatches = isFinals ? 5 : 3;
+                let numMatches = 5; // CỐ ĐỊNH 5 TRẬN
 
                 let matchCols = "";
                 for(let i=1; i<=numMatches; i++) matchCols += `<th width="8%">T${i}</th>`;
@@ -234,12 +206,23 @@ export function renderBrackets() {
                     }
 
                     let rowClass = "", rankBadge = index + 1;
-                    let checkmateIcon = p.totalPoints >= 20 && isFinals && !p.isChampion ? '🔥 <span style="font-size: 0.7rem" class="text-danger">CHECKMATE</span>' : '';
+                    let checkmateIcon = p.totalPoints >= 20 && !p.isChampion ? '🔥 <span style="font-size: 0.7rem" class="text-danger">CHECKMATE</span>' : '';
 
-                    if (p.isChampion) { rowClass = "table-warning fw-bold border-warning border-2"; rankBadge = "🥇 Vàng"; } 
-                    else if (isFinals && index === 1 && standings.some(x => x.isChampion)) { rowClass = "table-secondary fw-bold"; rankBadge = "🥈 Bạc"; } 
-                    else if (isFinals && index === 2 && standings.some(x => x.isChampion)) { rowClass = "table-success fw-bold"; rankBadge = "🥉 Đồng"; } 
-                    else if (!isFinals && index < 2) { rowClass = "table-success"; checkmateIcon = '<span class="badge bg-success">Vé Chung Kết</span>'; }
+                    if (p.isChampion) { 
+                        rowClass = "table-warning fw-bold border-warning border-2"; 
+                        rankBadge = isFinals ? "👑 Vô Địch" : "⭐ Nhất Bảng"; 
+                    } 
+                    else if (isFinals && index === 1 && standings.some(x => x.isChampion)) { rowClass = "table-secondary fw-bold"; rankBadge = "🥈 Á Quân"; } 
+                    else if (isFinals && index === 2 && standings.some(x => x.isChampion)) { rowClass = "table-success fw-bold"; rankBadge = "🥉 Quý Quân"; } 
+                    // CHỈNH SỬA Ở ĐÂY: Chỉ tô màu và gắn sao nếu bảng đã bắt đầu thi đấu
+                    else if (!isFinals && index === 0 && hasStarted) { 
+                        rowClass = "table-warning fw-bold"; 
+                        rankBadge = "⭐ Nhất Bảng"; 
+                    } 
+                    else if (!isFinals && index === 1 && hasStarted) { 
+                        rowClass = "table-success"; 
+                        // checkmateIcon += '<br><span class="badge bg-success" style="font-size:0.65rem">Cơ hội vớt</span>';
+                    }
 
                     return `<tr class="${rowClass} align-middle">
                         <td class="fw-bold">${rankBadge}</td>
@@ -254,7 +237,7 @@ export function renderBrackets() {
                 tftHTML += `
                 <div class="col-12 col-xl-6 mb-4">
                     <div class="border rounded shadow-sm bg-white overflow-hidden">
-                        <div class="${headerColor} p-2 text-center fw-bold text-uppercase">${isFinals ? '🏆 CHUNG KẾT (Cán mốc 20Đ -> Checkmate)' : '⚔️ VÒNG LOẠI ' + gName}</div>
+                        <div class="${headerColor} p-2 text-center fw-bold text-uppercase">${isFinals ? '🏆 CHUNG KẾT' : '⚔️ VÒNG LOẠI ' + gName} (Cán mốc 20Đ -> Checkmate)</div>
                         <div class="table-responsive">
                             <table class="table table-hover text-center mb-0" style="font-size: 0.9rem;">
                                 <thead class="table-light"><tr><th width="10%">Hạng</th><th class="text-start">Cờ thủ</th>${matchCols}<th width="10%">Số Top 1</th><th width="15%">Tổng Điểm</th></tr></thead>
