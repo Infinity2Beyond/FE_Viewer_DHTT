@@ -100,7 +100,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (stageFilter) stageFilter.innerHTML = '<option value="ALL">-- Hiển thị tất cả --</option>';
             renderPublicViews();
         }
-        else if (e.target.id === "bracket-stage-filter" || e.target.id === "standings-sport-filter") {
+        else if (e.target.id === "bracket-stage-filter" || e.target.id === "standings-sport-filter" || e.target.id === "contact-filter") {
             renderPublicViews();
         }
     });

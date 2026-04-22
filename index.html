@@ -38,6 +38,7 @@
         <li class="nav-item"><button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#bracket" >Sơ Đồ Nhánh Đấu</button></li>
         <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#standings" >Bảng Tổng Hợp Kết quả</button></li>
         <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#map-view">Bản Đồ</button></li>
+        <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#contacts">Thông Tin Liên Hệ</button></li>
     </ul>
 
     <div class="tab-content">
@@ -80,6 +81,22 @@
                 </div>
             </div>
         </div>
+
+        <div class="tab-pane fade" id="contacts">
+            <div class="mb-4 d-flex align-items-center bg-light p-2 rounded border shadow-sm flex-wrap gap-2">
+                <label class="fw-bold text-secondary mb-0">🔍 Chọn phòng ban:</label>
+                <select id="contact-filter" class="form-select w-auto border-primary fw-bold text-primary">
+                    <option value="ALL">-- Hiển thị Tất cả --</option>
+                    <option value="BTC">👑 Ban Tổ Chức (Trưởng/Phó ban)</option>
+                    <option value="CHUYEN_MON">⚖️ Ban Chuyên Môn (Trọng tài/Phụ trách môn)</option>
+                    <option value="TRUYEN_THONG">📸 Ban Truyền Thông & Sự kiện</option>
+                    <option value="Y_TE">🚑 Ban Y Tế & Hậu cần</option>
+                </select>
+            </div>
+
+            <div id="contacts-container" class="row g-3"></div>
+        </div>
+
     </div>
 </div>
 

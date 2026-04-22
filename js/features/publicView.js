@@ -7,6 +7,7 @@ import { ROUND_NAMES, TFT_POINTS } from '../core/constants.js';
 export function renderPublicViews() {
     renderBrackets();
     renderStandings();
+    renderContacts();
 }
 
 // ==========================================
@@ -524,7 +525,7 @@ export function renderBrackets() {
         sectionsHTML += `</div>`;
         bracketHTML += `<div class="sport-section bg-light mb-5 border"><h3 class="text-center text-success mb-4 fw-bold text-uppercase border-bottom border-success pb-2">${sportName}</h3>${sectionsHTML}</div>`;
     }
-    container.innerHTML = bracketHTML || "<div class='alert alert-secondary text-center mt-3'>Chưa có lịch thi đấu, hãy chờ Ban Tổ chức thiết lập!</div>";
+    container.innerHTML = bracketHTML || "<div class='alert alert-secondary text-center mt-3'>Chưa có lịch thi đấu. Hãy sang tab Ban Tổ Chức để thiết lập!</div>";
 }
 
 // ==========================================
@@ -539,7 +540,7 @@ export function renderStandings() {
         if(globalStandings.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" class="text-muted py-3">Bảng tổng sắp chưa có dữ liệu.</td></tr>`; return;
         }
-        tbody.innerHTML = globalStandings.map(t => `<tr><td class="text-start fw-bold align-middle">${t.name}</td><td class="align-middle">${t.gold}</td><td class="align-middle">${t.silver}</td><td class="align-middle">${t.bronze}</td></tr>`).join("");
+        tbody.innerHTML = globalStandings.map(t => `<tr><td class="text-start fw-bold align-middle">${t.name}</td><td class="align-middle">${t.gold}</td><td class="align-middle">${t.silver}</td><td class="align-middle">${t.bronze}</td><td class="text-primary fw-bold align-middle">${t.total}</td></tr>`).join("");
         return;
     }
 
@@ -768,4 +769,60 @@ export function renderStandings() {
                 <td class="text-secondary align-middle">-</td>
             </tr>`;
         }).join("");
+}
+
+
+// ==========================================
+// RENDER THÔNG TIN LIÊN HỆ (CONTACTS)
+// ==========================================
+const CONTACT_DATA = [
+    { id: 1, name: "Nguyễn Thái Sơn", role: "Trưởng Ban Tổ Chức", phone: "+7 921 093 3691", telegram: "@thaisonitmo", category: "BTC", avatar: "👑" },
+    { id: 2, name: "Hồ Minh Nhựt", role: "Phó Ban Tổ Chức", phone: "+7 953 166 5559", telegram: "@hmnhut", category: "BTC", avatar: "👔" },
+    { id: 3, name: "Nguyễn Thanh Hải", role: "Phó Ban Tổ Chức", phone: "+7 996 783 4832", telegram: "@th13nang", category: "BTC", avatar: "👔" },
+    
+    { id: 4, name: "Bùi Đình Khải Nguyên", role: "Phụ trách môn TFT", phone: "+7 938 550 7921", telegram: "@I_Aldia2", category: "CHUYEN_MON", avatar: "🎮" },
+    { id: 5, name: "Phạm Kim Khánh Toàn", role: "Phụ trách môn Bóng Đá Nữ", phone: "+7 966 849 6170", telegram: "@ParaDx14", category: "CHUYEN_MON", avatar: "⚽" },
+    { id: 5, name: "Đoàn Trịnh Minh Trí", role: "Phụ trách môn Cầu Lông", phone: "+7 952 268 4961", telegram: "@doantrinhminhtri", category: "CHUYEN_MON", avatar: "🏸" },
+    { id: 6, name: "Nguyễn Văn Được", role: "Phụ trách môn Bóng Chuyền", phone: "+7 981 126 7856", telegram: "@OK61202", category: "CHUYEN_MON", avatar: "🏐" },
+    { id: 7, name: "Lương Thanh Nhứt", role: "Phụ trách môn Bóng Bàn", phone: "+7 991 847 6953", telegram: "@ltnhut2910", category: "CHUYEN_MON", avatar: "🏓" },
+    { id: 8, name: "Nguyễn Xuân Mạnh", role: "Phụ trách môn Chạy Tiếp Sức", phone: "+7 981 187 6780", telegram: "@nguyenmanh1709", category: "CHUYEN_MON", avatar: "🏃" },
+    { id: 9, name: "Nguyễn Hoàng Hiệp", role: "Phụ trách môn Kéo Co", phone: "+7 931 358 2389", telegram: "@alex_nguyen48", category: "CHUYEN_MON", avatar: "🪢" },
+    { id: 10, name: "Lê Hoài Nam", role: "Phụ trách môn Kéo Co", phone: "+7 921 439 1259", telegram: "@thanthanh1213", category: "CHUYEN_MON", avatar: "🪢" },
+
+    { id: 11, name: "Lê Quỳnh Anh", role: "Trưởng Ban Truyền Thông", phone: "+7 921 633 9957", telegram: "@limisin1", category: "TRUYEN_THONG", avatar: "📢" },
+    { id: 12, name: "Bùi Đình Khải Nguyên", role: "Phó Trưởng Ban Truyền Thông", phone: "+7 938 550 7921", telegram: "@I_Aldia2", category: "TRUYEN_THONG", avatar: "📢" },
+    { id: 13, name: "Nguyễn Văn A", role: "Phụ trách Y Tế & Chấn thương", phone: "+7 (999) 888-9999", telegram: "@hve_medic", category: "Y_TE", avatar: "🚑" },
+];
+
+export function renderContacts() {
+    const filterVal = document.getElementById('contact-filter').value;
+    const container = document.getElementById('contacts-container');
+    if (!container) return;
+
+    // Lọc dữ liệu theo dropdown
+    const filtered = filterVal === "ALL" ? CONTACT_DATA : CONTACT_DATA.filter(c => c.category === filterVal);
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-12 text-center text-muted mt-4">Chưa có thông tin liên hệ cho bộ phận này.</div>`;
+        return;
+    }
+
+    // Vẽ giao diện Card
+    container.innerHTML = filtered.map(c => `
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 border-start border-4 border-primary" style="background-color: #ffffff;">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div style="font-size: 2.5rem; line-height: 1;">${c.avatar}</div>
+                    <div>
+                        <h6 class="fw-bold mb-1 text-dark">${c.name}</h6>
+                        <p class="text-danger small mb-2 fw-bold" style="font-size: 0.75rem;">${c.role}</p>
+                        <div class="small text-secondary">
+                            <span class="d-block mb-1"><i class="bi bi-telephone-fill text-success"></i> <a href="tel:${c.phone}" class="text-decoration-none text-secondary">${c.phone}</a></span>
+                            <span class="d-block"><i class="bi bi-telegram text-info"></i> <a href="https://t.me/${c.telegram.replace('@', '')}" target="_blank" class="text-decoration-none text-secondary">${c.telegram}</a></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
 }
