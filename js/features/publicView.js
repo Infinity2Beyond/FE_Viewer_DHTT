@@ -777,8 +777,8 @@ export function renderStandings() {
 // ==========================================
 const CONTACT_DATA = [
     { id: 1, name: "Nguyễn Thái Sơn", role: "Trưởng Ban Tổ Chức", phone: "+7 921 093 3691", telegram: "@thaisonitmo", category: "BTC", avatar: "👑" },
-    { id: 2, name: "Hồ Minh Nhựt", role: "Phó Ban Tổ Chức", phone: "+7 953 166 5559", telegram: "@hmnhut", category: "BTC", avatar: "👔" },
-    { id: 3, name: "Nguyễn Thanh Hải", role: "Phó Ban Tổ Chức", phone: "+7 996 783 4832", telegram: "@th13nang", category: "BTC", avatar: "👔" },
+    { id: 2, name: "Hồ Minh Nhựt", role: "Phó Trưởng Ban Tổ Chức", phone: "+7 953 166 5559", telegram: "@hmnhut", category: "BTC", avatar: "👔" },
+    { id: 3, name: "Nguyễn Thanh Hải", role: "Phó Trưởng Ban Tổ Chức", phone: "+7 996 783 4832", telegram: "@th13nang", category: "BTC", avatar: "👔" },
     
     { id: 4, name: "Bùi Đình Khải Nguyên", role: "Phụ trách môn TFT", phone: "+7 938 550 7921", telegram: "@I_Aldia2", category: "CHUYEN_MON", avatar: "🎮" },
     { id: 5, name: "Phạm Kim Khánh Toàn", role: "Phụ trách môn Bóng Đá Nữ", phone: "+7 966 849 6170", telegram: "@ParaDx14", category: "CHUYEN_MON", avatar: "⚽" },
