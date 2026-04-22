@@ -37,6 +37,7 @@
     <ul class="nav nav-tabs mb-3" role="tablist">
         <li class="nav-item"><button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#bracket" >Sơ Đồ Nhánh Đấu</button></li>
         <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#standings" >Bảng Tổng Hợp Kết quả</button></li>
+        <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#map-view">Bản Đồ</button></li>
     </ul>
 
     <div class="tab-content">
@@ -66,6 +67,18 @@
                 <thead class="table-dark"><tr><th>Đoàn Thể Thao</th><th>🥇 Vàng</th><th>🥈 Bạc</th><th>🥉 Đồng</th></tr></thead>
                 <tbody id="standings-body"></tbody>
             </table>
+        </div>
+        <div class="tab-pane fade" id="map-view">
+            <div class="card shadow-sm border-primary">
+                <div class="card-header bg-primary text-white fw-bold">
+                    📍 Bản Đồ Đại Hội Thể Thao Xanh Petecbua
+                </div>
+                <div class="card-body text-center p-0 bg-light" style="overflow: hidden;">
+                    <img src="./images/map_dhtt.png" alt="Bản đồ ĐHTT" class="img-fluid rounded" 
+                        style="max-height: 75vh; cursor: zoom-in; width: 100%; object-fit: contain;"
+                        onclick="window.open(this.src, '_blank')">
+                </div>
+            </div>
         </div>
     </div>
 </div>
