@@ -524,7 +524,7 @@ export function renderBrackets() {
         sectionsHTML += `</div>`;
         bracketHTML += `<div class="sport-section bg-light mb-5 border"><h3 class="text-center text-success mb-4 fw-bold text-uppercase border-bottom border-success pb-2">${sportName}</h3>${sectionsHTML}</div>`;
     }
-    container.innerHTML = bracketHTML || "<div class='alert alert-secondary text-center mt-3'>Chưa có lịch thi đấu. Hãy sang tab Ban Tổ Chức để thiết lập!</div>";
+    container.innerHTML = bracketHTML || "<div class='alert alert-secondary text-center mt-3'>Chưa có lịch thi đấu, hãy chờ Ban Tổ chức thiết lập!</div>";
 }
 
 // ==========================================
