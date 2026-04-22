@@ -1,5 +1,5 @@
 export const CONFIG = {
-    API_BASE_URL: "https://be-daihoithethao.onrender.com"  
+    API_BASE_URL: "https://infinity2beyond-be-daihoithethao-4b6f.twc1.net", 
 };
 
 // Các hằng số về tên vòng đấu
