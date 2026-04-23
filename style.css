@@ -48,3 +48,21 @@ body {
     
     box-shadow: 0 4px 15px -3px rgba(0,0,0,0.15) !important; 
 }
+
+.nav-tabs {
+    flex-wrap: nowrap !important;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    border-bottom: 2px solid #dee2e6;
+    padding-bottom: 2px;
+}
+
+.nav-tabs::-webkit-scrollbar {
+    display: none; 
+}
+.nav-tabs {
+    -ms-overflow-style: none;  
+    scrollbar-width: none;  
+}
