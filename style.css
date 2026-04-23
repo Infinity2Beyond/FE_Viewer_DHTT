@@ -41,9 +41,10 @@ body {
 }
 
 #bracket > .bg-light.rounded.border,
-#standings > .bg-light.rounded.border {
+#standings > .bg-light.rounded.border,
+#contacts > .bg-light.rounded.border {
     position: sticky;
-    top: 100px; 
+    top: 70px; 
     z-index: 1040; 
     
     box-shadow: 0 4px 15px -3px rgba(0,0,0,0.15) !important; 
