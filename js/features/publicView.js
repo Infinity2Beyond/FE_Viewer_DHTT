@@ -540,7 +540,7 @@ export function renderStandings() {
         if(globalStandings.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" class="text-muted py-3">Bảng tổng sắp chưa có dữ liệu.</td></tr>`; return;
         }
-        tbody.innerHTML = globalStandings.map(t => `<tr><td class="text-start fw-bold align-middle">${t.name}</td><td class="align-middle">${t.gold}</td><td class="align-middle">${t.silver}</td><td class="align-middle">${t.bronze}</td><td class="text-primary fw-bold align-middle">${t.total}</td></tr>`).join("");
+        tbody.innerHTML = globalStandings.map(t => `<tr><td class="text-start fw-bold align-middle">${t.name}</td><td class="align-middle">${t.gold}</td><td class="align-middle">${t.silver}</td><td class="align-middle">${t.bronze}</td></tr>`).join("");
         return;
     }
 
