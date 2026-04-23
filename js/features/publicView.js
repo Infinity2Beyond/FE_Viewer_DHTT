@@ -808,7 +808,7 @@ const CONTACT_DATA = [
     { id: 9, name: "Lương Thanh Nhứt", role: "Phụ trách môn Bóng Bàn", phone: "+7 991 847 6953", telegram: "@ltnhut2910", category: "CHUYEN_MON", avatar: "🏓" },
     { id: 10, name: "Nguyễn Xuân Mạnh", role: "Phụ trách môn Chạy Tiếp Sức", phone: "+7 981 187 6780", telegram: "@nguyenmanh1709", category: "CHUYEN_MON", avatar: "🏃" },
     { id: 11, name: "Nguyễn Hoàng Hiệp", role: "Phụ trách môn Kéo Co", phone: "+7 931 358 2389", telegram: "@alex_nguyen48", category: "CHUYEN_MON", avatar: "🪢" },
-    { id: 12, name: "Lê Hoài Nam", role: "Phụ trách môn Kéo Co", phone: "+7 921 439 1259", telegram："@thanthanh1213", category: "CHUYEN_MON", avatar: "🪢" },
+    { id: 12, name: "Lê Hoài Nam", role: "Phụ trách môn Kéo Co", phone: "+7 921 439 1259", telegram:"@thanthanh1213", category: "CHUYEN_MON", avatar: "🪢" },
 
     { id: 13, name: "Lê Quỳnh Anh", role: "Trưởng Ban Truyền Thông", phone: "+7 921 633 9957", telegram: "@limisin1", category: "TRUYEN_THONG", avatar: "📢" },
     { id: 14, name: "Bùi Đình Khải Nguyên", role: "Phó Trưởng Ban Truyền Thông", phone: "+7 938 550 7921", telegram: "@I_Aldia2", category: "TRUYEN_THONG", avatar: "📢" },
