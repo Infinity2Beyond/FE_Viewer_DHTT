@@ -293,9 +293,29 @@ export function renderBrackets() {
                             p1.played++; p2.played++;
                             p1.diff += (m.score1 - m.score2);
                             p2.diff += (m.score2 - m.score1);
-                            if (m.score1 > m.score2) { p1.win++; p1.pts += 3; p2.loss++; }
-                            else if (m.score1 < m.score2) { p2.win++; p2.pts += 3; p1.loss++; }
-                            else { p1.pts += 1; p2.pts += 1; }
+                            
+                            let p1_pts = 0, p2_pts = 0;
+                            // Kiểm tra xem trận này có bật chế độ hệ Set không
+                            if (m.is_three_point_system) {
+                                let diff = Math.abs(m.score1 - m.score2);
+                                if (m.score1 > m.score2) {
+                                    p1_pts = (diff >= 2) ? 3 : 2;
+                                    p2_pts = (diff >= 2) ? 0 : 1;
+                                    p1.win++; p2.loss++;
+                                } else {
+                                    p2_pts = (diff >= 2) ? 3 : 2;
+                                    p1_pts = (diff >= 2) ? 0 : 1;
+                                    p2.win++; p1.loss++;
+                                }
+                            } else {
+                                // Logic bóng đá bình thường
+                                if (m.score1 > m.score2) { p1_pts = 3; p1.win++; p2.loss++; }
+                                else if (m.score1 < m.score2) { p2_pts = 3; p2.win++; p1.loss++; }
+                                else { p1_pts = 1; p2_pts = 1; }
+                            }
+                            
+                            p1.pts += p1_pts;
+                            p2.pts += p2_pts;
                         }
                     }
                 });
