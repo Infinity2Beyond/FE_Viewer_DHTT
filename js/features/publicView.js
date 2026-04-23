@@ -791,7 +791,9 @@ const CONTACT_DATA = [
 
     { id: 11, name: "Lê Quỳnh Anh", role: "Trưởng Ban Truyền Thông", phone: "+7 921 633 9957", telegram: "@limisin1", category: "TRUYEN_THONG", avatar: "📢" },
     { id: 12, name: "Bùi Đình Khải Nguyên", role: "Phó Trưởng Ban Truyền Thông", phone: "+7 938 550 7921", telegram: "@I_Aldia2", category: "TRUYEN_THONG", avatar: "📢" },
-    { id: 13, name: "Nguyễn Văn A", role: "Phụ trách Y Tế & Chấn thương", phone: "+7 (999) 888-9999", telegram: "@hve_medic", category: "Y_TE", avatar: "🚑" },
+    { id: 13, name: "Trần Bảo Linh", role: "Phụ trách Gian Hàng", phone: "+7 950 018 0128", telegram: "@trabalina", category: "HAU_CAN", avatar: "🏥" },
+    { id: 14, name: "Nguyễn Thành Trung", role: "Phụ trách Hậu Cần", phone: "+7 904 554 4536", telegram: "@thntrn", category: "HAU_CAN", avatar: "🏥" },
+    { id: 15, name: "Nguyễn Văn A", role: "Phụ trách Y Tế", phone: "+7 (999) 888-9999", telegram: "@hve_medic", category: "Y_TE", avatar: "🚑" },
 ];
 
 export function renderContacts() {
