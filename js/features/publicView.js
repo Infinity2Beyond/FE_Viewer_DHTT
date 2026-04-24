@@ -5,9 +5,25 @@ import { ROUND_NAMES, TFT_POINTS } from '../core/constants.js';
 // HÀM GỌP GỌI CHUNG CHO TAB KHÁN GIẢ
 // ==========================================
 export function renderPublicViews() {
+    // 1. LƯU VỊ TRÍ CUỘN HIỆN TẠI
+    const currentScrollY = window.scrollY; 
+    
+    const scrollableElements = document.querySelectorAll('.bracket-container, .table-responsive');
+    const scrollPositions = Array.from(scrollableElements).map(el => el.scrollLeft);
+
+    // 2. RENDER LẠI GIAO DIỆN 
     renderBrackets();
     renderStandings();
-    renderContacts();
+
+    // 3. PHỤC HỒI LẠI VỊ TRÍ CUỘN TRÊN DOM MỚI
+    const newScrollableElements = document.querySelectorAll('.bracket-container, .table-responsive');
+    newScrollableElements.forEach((el, index) => {
+        if (scrollPositions[index] !== undefined) {
+            el.scrollLeft = scrollPositions[index];
+        }
+    });
+    
+    window.scrollTo({ top: currentScrollY, behavior: 'instant' });
 }
 
 // ==========================================
