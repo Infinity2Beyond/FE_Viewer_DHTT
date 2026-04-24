@@ -72,12 +72,15 @@ async function silentlyRefreshData() {
 }
 
 function startSmartPolling() {
+        const randomDelay = 10000 + Math.floor(Math.random() * 3000);
+    
+        // NẾU KHÁN GIẢ ĐANG MỞ TAB KHÁC THÌ KHÔNG GỌI API NỮA
+        if (document.hidden) {
+            setTimeout(startSmartPolling, randomDelay); // Chờ tiếp chu kỳ sau
+            return; 
+        }
+
         silentlyRefreshData().finally(() => {
-            // Thay vì đợi cố định 10s, ta đợi 10s + random(0 đến 3 giây)
-            // Việc này giúp "câu giờ" rải rác các request ra, không để 80 cái điện thoại gọi API cùng 1 tích tắc
-            const randomDelay = 10000 + Math.floor(Math.random() * 3000);
-            
-            // Sau khi đợi xong, gọi lại chính nó tạo thành vòng lặp vô tận
             setTimeout(startSmartPolling, randomDelay);
         });
     }
