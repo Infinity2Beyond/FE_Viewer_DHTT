@@ -43,8 +43,6 @@ body {
     top: 0;
     z-index: 1050; 
     background-color: #fdfcf0; 
-    padding-top: 10px; 
-    margin-top: -10px; 
 }
 
 #bracket > .bg-light.rounded.border,
@@ -78,5 +76,4 @@ body {
 .nav-tabs .nav-link {
     padding-top: 6px !important;    /* Giảm khoảng cách phía trên chữ (Mặc định là 8px) */
     padding-bottom: 6px !important; /* Giảm khoảng cách phía dưới chữ */
-    font-size: 0.95rem;             /* (Tùy chọn) Thu nhỏ chữ đi một chút xíu cho cân đối */
 }
