@@ -282,8 +282,9 @@ export function renderBrackets() {
             if (groupMatches.length > 0) {
                 let stats = {};
                 matches.forEach(m => {
-                    if (m.p1_name && m.p1_name !== "Chờ XĐ") stats[m.p1_name] = { name: m.p1_name, played: 0, win: 0, loss: 0, pts: 0, diff: 0 };
-                    if (m.p2_name && m.p2_name !== "Chờ XĐ" && !m.is_bye) stats[m.p2_name] = { name: m.p2_name, played: 0, win: 0, loss: 0, pts: 0, diff: 0 };
+                    // Thêm trường min_time mặc định là Infinity (vô cực)
+                    if (m.p1_name && m.p1_name !== "Chờ XĐ") stats[m.p1_name] = { name: m.p1_name, played: 0, win: 0, loss: 0, pts: 0, diff: 0, min_time: Infinity };
+                    if (m.p2_name && m.p2_name !== "Chờ XĐ" && !m.is_bye) stats[m.p2_name] = { name: m.p2_name, played: 0, win: 0, loss: 0, pts: 0, diff: 0, min_time: Infinity };
                 });
 
                 groupMatches.forEach(m => {
@@ -295,32 +296,39 @@ export function renderBrackets() {
                             p2.diff += (m.score2 - m.score1);
                             
                             let p1_pts = 0, p2_pts = 0;
-                            // Kiểm tra xem trận này có bật chế độ hệ Set không
+                            let isP1Win = false, isP2Win = false;
+
+                            // Tính điểm theo hệ Set hoặc bóng đá
                             if (m.is_three_point_system) {
                                 let diff = Math.abs(m.score1 - m.score2);
-                                if (m.score1 > m.score2) {
-                                    p1_pts = (diff >= 2) ? 3 : 2;
-                                    p2_pts = (diff >= 2) ? 0 : 1;
-                                    p1.win++; p2.loss++;
-                                } else {
-                                    p2_pts = (diff >= 2) ? 3 : 2;
-                                    p1_pts = (diff >= 2) ? 0 : 1;
-                                    p2.win++; p1.loss++;
-                                }
+                                if (m.score1 > m.score2) { p1_pts = (diff >= 2) ? 3 : 2; p2_pts = (diff >= 2) ? 0 : 1; p1.win++; p2.loss++; isP1Win = true; } 
+                                else { p2_pts = (diff >= 2) ? 3 : 2; p1_pts = (diff >= 2) ? 0 : 1; p2.win++; p1.loss++; isP2Win = true; }
                             } else {
-                                // Logic bóng đá bình thường
-                                if (m.score1 > m.score2) { p1_pts = 3; p1.win++; p2.loss++; }
-                                else if (m.score1 < m.score2) { p2_pts = 3; p2.win++; p1.loss++; }
+                                if (m.score1 > m.score2) { p1_pts = 3; p1.win++; p2.loss++; isP1Win = true; }
+                                else if (m.score1 < m.score2) { p2_pts = 3; p2.win++; p1.loss++; isP2Win = true; }
                                 else { p1_pts = 1; p2_pts = 1; }
                             }
                             
-                            p1.pts += p1_pts;
-                            p2.pts += p2_pts;
+                            p1.pts += p1_pts; p2.pts += p2_pts;
+
+                            // BỔ SUNG LƯU MỐC THỜI GIAN NHANH NHẤT CỦA ĐỘI THẮNG
+                            if (isP1Win && m.match_time) p1.min_time = Math.min(p1.min_time, m.match_time);
+                            if (isP2Win && m.match_time) p2.min_time = Math.min(p2.min_time, m.match_time);
                         }
                     }
                 });
 
-                let sortedStats = Object.values(stats).sort((a,b) => b.pts - a.pts || b.diff - a.diff);
+                // Sắp xếp: Điểm -> Hiệu số -> Thời gian (Nhỏ xếp trên)
+                let sortedStats = Object.values(stats).sort((a,b) => {
+                    if (b.pts !== a.pts) return b.pts - a.pts;
+                    if (b.diff !== a.diff) return b.diff - a.diff;
+                    let timeA = a.min_time === Infinity ? 999999 : a.min_time;
+                    let timeB = b.min_time === Infinity ? 999999 : b.min_time;
+                    return timeA - timeB;
+                });
+
+                let hasTime = sortedStats.some(s => s.min_time !== Infinity);
+
                 let trs = sortedStats.map((s, i) => `
                     <tr class="${i < 2 ? 'table-success' : ''}">
                         <td class="fw-bold">${i+1}</td>
@@ -329,6 +337,7 @@ export function renderBrackets() {
                         <td>${s.win}</td>
                         <td>${s.loss}</td>
                         <td>${s.diff > 0 ? '+'+s.diff : s.diff}</td>
+                        ${hasTime ? `<td class="text-info fw-bold">${s.min_time === Infinity ? '-' : s.min_time + 's'}</td>` : ''}
                         <td class="fw-bold text-primary">${s.pts}</td>
                     </tr>
                 `).join("");
@@ -339,7 +348,7 @@ export function renderBrackets() {
                         <div class="table-responsive">
                             <table class="table table-sm table-hover text-center mb-0" style="font-size: 0.8rem; white-space: nowrap;">
                                 <thead class="table-light">
-                                    <tr><th>#</th><th class="text-start">VĐV</th><th>Tr</th><th>T</th><th>B</th><th>HS</th><th>Điểm</th></tr>
+                                    <tr><th>#</th><th class="text-start">VĐV</th><th>Tr</th><th>T</th><th>B</th><th>HS</th>${hasTime ? '<th class="text-info">TG</th>' : ''}<th>Điểm</th></tr>
                                 </thead>
                                 <tbody>${trs}</tbody>
                             </table>
