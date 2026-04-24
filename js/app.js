@@ -104,4 +104,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             renderPublicViews();
         }
     });
+
+    // Gọi Popup hiển thị Poster
+    const posterModal = new bootstrap.Modal(document.getElementById('posterModal'));
+    posterModal.show();
+
 });
