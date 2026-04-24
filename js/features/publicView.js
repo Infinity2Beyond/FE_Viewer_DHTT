@@ -338,9 +338,8 @@ export function renderBrackets() {
                             
                             p1.pts += p1_pts; p2.pts += p2_pts;
 
-                            // BỔ SUNG LƯU MỐC THỜI GIAN NHANH NHẤT CỦA ĐỘI THẮNG
-                            if (isP1Win && m.match_time) p1.min_time = Math.min(p1.min_time, m.match_time);
-                            if (isP2Win && m.match_time) p2.min_time = Math.min(p2.min_time, m.match_time);
+                            if (m.match_time1) p1.min_time = Math.min(p1.min_time, m.match_time1);
+                            if (m.match_time2) p2.min_time = Math.min(p2.min_time, m.match_time2);
                         }
                     }
                 });
