@@ -183,7 +183,17 @@ export function renderBrackets() {
                 return players;
             };
 
-            for (const [gName, gMatches] of Object.entries(groups)) {
+            // 1. ÉP SẮP XẾP TÊN BẢNG (Chung Kết xuống cuối, Vòng bảng xếp A -> Z)
+            let sortedGroupNames = Object.keys(groups).sort((a, b) => {
+                if (a === "Chung Kết") return 1;
+                if (b === "Chung Kết") return -1;
+                return a.localeCompare(b); // Sắp xếp Bảng A, Bảng B, Bảng C...
+            });
+
+            // 2. VÒNG LẶP RENDER DỰA TRÊN DANH SÁCH ĐÃ SẮP XẾP
+            for (const gName of sortedGroupNames) {
+                const gMatches = groups[gName]; // Lấy dữ liệu trận đấu của bảng tương ứng
+
                 if (gMatches.length === 0) continue;
                 if (pStage === "QUALIFIERS" && gName === "Chung Kết") continue;
                 if (pStage === "FINALS" && gName !== "Chung Kết") continue;
@@ -193,6 +203,7 @@ export function renderBrackets() {
                 let hasStarted = gMatches.some(m => m.is_completed); 
                 
                 let standings = calculateTFTStandings(gMatches, isFinals);
+                
                 let numMatches = 5; // CỐ ĐỊNH 5 TRẬN
 
                 let matchCols = "";
