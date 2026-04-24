@@ -400,32 +400,54 @@ export function renderBrackets() {
                         if (p2Name === "Chờ XĐ" && !m.is_bye) { p2Name = "Đang xác định"; p2Sub = "Chờ đối thủ"; }
                     } else {
                         let numGroups = Object.keys(sections).filter(k => k !== "FINALS").length;
+                        let groupNames = Object.keys(sections).filter(k => k !== "FINALS").sort();
+                        
+                        // Kiểm tra xem đây là Thể thức Vòng Tròn (có Vòng Bảng) hay Loại trực tiếp
+                        let isFormat2 = spMatches.some(x => x.round.includes('Vòng Bảng'));
+                        // Kiểm tra xem giải đấu có trận Bán Kết Tổng nào không
+                        let hasSemis = spMatches.some(x => x.round === "Bán kết 1" || x.round.includes("Bán kết Tổng"));
 
-                        // Logic thay tên hiển thị thân thiện (Nhất/Nhì bảng) thay vì "Chờ XĐ"
+                        // CHÌA KHÓA: Phải dùng dấu === để so sánh chính xác tuyệt đối, tránh nhầm với "Chung kết Bảng A"
+                        let isBK1 = m.round === "Bán kết 1" || m.round === "Bán kết Tổng 1" || m.round === "Bán Kết Tổng 1";
+                        let isBK2 = m.round === "Bán kết 2" || m.round === "Bán kết Tổng 2" || m.round === "Bán Kết Tổng 2";
+                        let isFinal = m.round === "Chung kết" || m.round === "Chung kết Tổng" || m.round === "Chung Kết Tổng";
+                        let isThird = m.round === "Tranh hạng 3";
+
+                        // Logic thay tên hiển thị thân thiện thay vì "Chờ XĐ"
                         if (p1Name === "Chờ XĐ") {
-                            if (numGroups % 2 !== 0 && numGroups > 0 && !m.round.includes(ROUND_NAMES.FINAL) && !m.round.includes(ROUND_NAMES.THIRD_PLACE)) {
-                                p1Name = "Chờ xác định"; p1Sub = "";
+                            if (isBK1) {
+                                p1Name = isFormat2 ? `Nhất Bảng ${groupNames[0] || 'A'}` : `Thắng Bảng ${groupNames[0] || 'A'}`; 
+                                p1Sub = "";
+                            } else if (isBK2) {
+                                p1Name = isFormat2 ? (numGroups === 4 ? `Nhất Bảng ${groupNames[2] || 'C'}` : `Nhất Bảng ${groupNames[1] || 'B'}`) : `Thắng Bảng ${groupNames[2] || 'C'}`; 
+                                p1Sub = "";
+                            } else if (isFinal) {
+                                p1Name = hasSemis ? "Thắng Bán kết 1" : (isFormat2 ? `Nhất Bảng ${groupNames[0] || 'A'}` : `Thắng Bảng ${groupNames[0] || 'A'}`); 
+                                p1Sub = "";
+                            } else if (isThird) {
+                                p1Name = hasSemis ? "Thua Bán kết 1" : `Nhì Bảng ${groupNames[0] || 'A'}`; 
+                                p1Sub = "";
+                            } else { 
+                                p1Name = "Đang chờ..."; p1Sub = "Từ trận trước"; 
                             }
-                            else if (m.round.includes(ROUND_NAMES.SEMIFINAL_1)) { p1Name = "Nhất Bảng A"; p1Sub = ""; }
-                            else if (m.round.includes(ROUND_NAMES.SEMIFINAL_2)) { p1Name = "Nhất Bảng B"; p1Sub = ""; }
-                            else if (m.round === ROUND_NAMES.SEMIFINAL_TOTAL_1) { p1Name = "Nhất Bảng A"; p1Sub = ""; }
-                            else if (m.round === ROUND_NAMES.SEMIFINAL_TOTAL_2) { p1Name = "Nhất Bảng C"; p1Sub = ""; }
-                            else if (m.round === ROUND_NAMES.FINAL) { p1Name = "Thắng Bán kết 1"; p1Sub = ""; }
-                            else if (m.round === ROUND_NAMES.THIRD_PLACE) { p1Name = "Thua Bán kết 1"; p1Sub = ""; }
-                            else { p1Name = "Đang chờ..."; p1Sub = "Từ vòng trước"; }
                         }
                         
                         if (p2Name === "Chờ XĐ" && !m.is_bye) {
-                            if (numGroups % 2 !== 0 && numGroups > 0 && !m.round.includes(ROUND_NAMES.FINAL) && !m.round.includes(ROUND_NAMES.THIRD_PLACE)) {
-                                p2Name = "Chờ xác định"; p2Sub = "";
+                            if (isBK1) {
+                                p2Name = isFormat2 ? (numGroups === 4 ? `Nhất Bảng ${groupNames[1] || 'B'}` : `Nhì Bảng ${groupNames[1] || 'B'}`) : `Thắng Bảng ${groupNames[1] || 'B'}`; 
+                                p2Sub = "";
+                            } else if (isBK2) {
+                                p2Name = isFormat2 ? (numGroups === 4 ? `Nhất Bảng ${groupNames[3] || 'D'}` : `Nhì Bảng ${groupNames[0] || 'A'}`) : `Thắng Bảng ${groupNames[3] || 'D'}`; 
+                                p2Sub = "";
+                            } else if (isFinal) {
+                                p2Name = hasSemis ? "Thắng Bán kết 2" : (isFormat2 ? `Nhất Bảng ${groupNames[1] || 'B'}` : `Thắng Bảng ${groupNames[1] || 'B'}`); 
+                                p2Sub = "";
+                            } else if (isThird) {
+                                p2Name = hasSemis ? "Thua Bán kết 2" : `Nhì Bảng ${groupNames[1] || 'B'}`; 
+                                p2Sub = "";
+                            } else { 
+                                p2Name = "Đang chờ..."; p2Sub = "Từ trận trước"; 
                             }
-                            else if (m.round.includes(ROUND_NAMES.SEMIFINAL_1)) { p2Name = "Nhì Bảng B"; p2Sub = ""; }
-                            else if (m.round.includes(ROUND_NAMES.SEMIFINAL_2)) { p2Name = "Nhì Bảng A"; p2Sub = ""; }
-                            else if (m.round === ROUND_NAMES.SEMIFINAL_TOTAL_1) { p2Name = "Nhất Bảng B"; p2Sub = ""; }
-                            else if (m.round === ROUND_NAMES.SEMIFINAL_TOTAL_2) { p2Name = "Nhất Bảng D"; p2Sub = ""; }
-                            else if (m.round === ROUND_NAMES.FINAL) { p2Name = "Thắng Bán kết 2"; p2Sub = ""; }
-                            else if (m.round === ROUND_NAMES.THIRD_PLACE) { p2Name = "Thua Bán kết 2"; p2Sub = ""; }
-                            else { p2Name = "Đang chờ..."; p2Sub = "Từ vòng trước"; }
                         }
                     }
 
@@ -560,7 +582,11 @@ export function renderStandings() {
         if(globalStandings.length === 0) {
             tbody.innerHTML = `<tr><td colspan="5" class="text-muted py-3">Bảng tổng sắp chưa có dữ liệu.</td></tr>`; return;
         }
-        tbody.innerHTML = globalStandings.map(t => `<tr><td class="text-start fw-bold align-middle">${t.name}</td><td class="align-middle">${t.gold}</td><td class="align-middle">${t.silver}</td><td class="align-middle">${t.bronze}</td></tr>`).join("");
+        tbody.innerHTML = globalStandings.map(t => `<tr><td class="text-start fw-bold align-middle">${t.name}</td>
+            <td class="align-middle">${t.gold}</td>
+            <td class="align-middle">${t.silver}</td>
+            <td class="align-middle">${t.bronze}</td>
+            </tr>`).join("");
         return;
     }
 
@@ -573,8 +599,12 @@ export function renderStandings() {
         if (spMatches.length === 0) return res;
 
         const isFormat3 = spMatches.every(m => m.round === "Thi đấu tính điểm chung");
-        const isFormatTFT = spMatches.some(m => m.p2_name === "Lobby"); // Bổ sung nhận diện TFT
+        const isFormatTFT = spMatches.some(m => m.p2_name === "Lobby"); 
         
+        // BỔ SUNG: Nhận diện thể thức 1 Bảng (League) - Không có trận Chung kết
+        const currentSportInfo = sportsList.find(s => spMatches.length > 0 && s.name === spMatches[0].sport);
+        const isLeague = currentSportInfo && currentSportInfo.format_type === 2 && !spMatches.some(m => m.round.includes("Chung kết"));
+
         if (isFormat3) {
             res.allDone = spMatches.every(m => m.is_completed);
             if (res.allDone) {
@@ -604,7 +634,6 @@ export function renderStandings() {
             let players = Object.values(stats);
             let champion = null;
 
-            // Mô phỏng Checkmate
             for (let i = 1; i <= 5; i++) {
                 if (champion) break;
                 players.forEach(p => {
@@ -622,7 +651,6 @@ export function renderStandings() {
                 });
             }
 
-            // Sắp xếp y hệt nhánh đấu
             players.sort((a, b) => {
                 if (a.isChampion) return -1;
                 if (b.isChampion) return 1;
@@ -631,7 +659,6 @@ export function renderStandings() {
                 return a.lastRank - b.lastRank;
             });
 
-            // Kiểm tra xem đã kết thúc giải chưa (Có người vô địch HOẶC đánh đủ 5 trận)
             let allFinalsDone = finals.length > 0 && finals.every(m => m.is_completed);
             res.allDone = champion !== null || allFinalsDone;
 
@@ -640,9 +667,56 @@ export function renderStandings() {
                 if (players.length > 1) res.silver = { name: players[1].name, sub: players[1].sub };
                 if (players.length > 2) res.bronze.push({ name: players[2].name, sub: players[2].sub });
             }
+        } else if (isLeague) {
+            // ==========================================
+            // LOGIC MỚI: THỂ THỨC 1 BẢNG DUY NHẤT (LEAGUE)
+            // ==========================================
+            let validMatches = spMatches.filter(m => !m.is_bye);
+            res.allDone = validMatches.every(m => m.is_completed) && validMatches.length > 0;
+
+            if (res.allDone) {
+                let stats = {};
+                validMatches.forEach(m => {
+                    if (m.p1_name && m.p1_name !== "Chờ XĐ") stats[m.p1_name] = { name: m.p1_name, sub: m.p1_sub, pts: 0, diff: 0 };
+                    if (m.p2_name && m.p2_name !== "Chờ XĐ") stats[m.p2_name] = { name: m.p2_name, sub: m.p2_sub, pts: 0, diff: 0 };
+                });
+
+                validMatches.forEach(m => {
+                    let p1 = stats[m.p1_name], p2 = stats[m.p2_name];
+                    if (p1 && p2) {
+                        p1.diff += (m.score1 - m.score2);
+                        p2.diff += (m.score2 - m.score1);
+                        
+                        let p1_pts = 0, p2_pts = 0;
+                        if (m.is_three_point_system) {
+                            let diff = Math.abs(m.score1 - m.score2);
+                            if (m.score1 > m.score2) {
+                                p1_pts = (diff >= 2) ? 3 : 2;
+                                p2_pts = (diff >= 2) ? 0 : 1;
+                            } else {
+                                p2_pts = (diff >= 2) ? 3 : 2;
+                                p1_pts = (diff >= 2) ? 0 : 1;
+                            }
+                        } else {
+                            if (m.score1 > m.score2) { p1_pts = 3; }
+                            else if (m.score1 < m.score2) { p2_pts = 3; }
+                            else { p1_pts = 1; p2_pts = 1; }
+                        }
+                        
+                        p1.pts += p1_pts;
+                        p2.pts += p2_pts;
+                    }
+                });
+
+                // Sắp xếp y như Backend: Điểm -> Hiệu số
+                let sortedStats = Object.values(stats).sort((a,b) => b.pts - a.pts || b.diff - a.diff);
+                if (sortedStats[0]) res.gold = { name: sortedStats[0].name, sub: sortedStats[0].sub };
+                if (sortedStats[1]) res.silver = { name: sortedStats[1].name, sub: sortedStats[1].sub };
+                if (sortedStats[2]) res.bronze.push({ name: sortedStats[2].name, sub: sortedStats[2].sub });
+            }
         } else {
             // ==========================================
-            // LOGIC MẶC ĐỊNH (THỂ THỨC 1, 2, 4)
+            // LOGIC MẶC ĐỊNH (THỂ THỨC KHÁC, CÓ CHUNG KẾT)
             // ==========================================
             res.allDone = spMatches.every(m => m.is_completed || m.is_bye);
             const final = spMatches.find(m => (m.round === "Chung kết" || m.round === "Chung kết Tổng") && m.is_completed);
