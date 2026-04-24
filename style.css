@@ -1,6 +1,6 @@
 body { 
-    overflow-x: hidden; 
-    background-color: #fdfcf0; /* Màu nền dự phòng trong lúc chờ load ảnh */
+    /* overflow-x: hidden; 
+    background-color: #fdfcf0;  */
     
     /* --- CẤU HÌNH ẢNH NỀN --- */
     background-image: url('./images/background_dhtt.PNG'); 
