@@ -260,7 +260,7 @@ export function renderBrackets() {
                 </div>`;
             }
 
-            bracketHTML += `<div class="sport-section bg-light mb-5 border"><h3 class="text-center text-primary mb-4 fw-bold text-uppercase border-bottom border-primary pb-2">♟️ ĐẤU TRƯỜNG CHÂN LÝ - ${sportName} ♟️</h3><div class="row justify-content-center">${tftHTML}</div></div>`;
+            bracketHTML += `<div class="sport-section bg-light mb-5 border"><h3 class="text-center text-primary mb-4 fw-bold text-uppercase border-bottom border-primary pb-2">♟️ ${sportName} ♟️</h3><div class="row justify-content-center">${tftHTML}</div></div>`;
             continue; 
         }
 
