@@ -77,3 +77,9 @@ body {
     padding-top: 6px !important;    /* Giảm khoảng cách phía trên chữ (Mặc định là 8px) */
     padding-bottom: 6px !important; /* Giảm khoảng cách phía dưới chữ */
 }
+
+.tab-content .bg-light,
+.tab-content .bg-white,
+.sport-section {
+    background-color: #fdfcf0 !important;
+}
