@@ -1,6 +1,13 @@
 body { 
     overflow-x: hidden; 
-    background-color: #fdfcf0;
+    background-color: #fdfcf0; /* Màu nền dự phòng trong lúc chờ load ảnh */
+    
+    /* --- CẤU HÌNH ẢNH NỀN --- */
+    background-image: url('./images/background_dhtt.PNG'); /* Đổi tên file cho đúng với ảnh của bạn */
+    background-size: cover; /* Phủ kín toàn bộ màn hình */
+    background-position: center center; /* Căn giữa ảnh */
+    background-attachment: fixed; /* Cố định ảnh nền khi người dùng cuộn chuột (hiệu ứng rất đẹp) */
+    background-repeat: no-repeat; /* Không lặp lại ảnh */
 }
 .bracket-container {
     width: 100%;
