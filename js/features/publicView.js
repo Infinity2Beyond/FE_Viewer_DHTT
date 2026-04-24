@@ -386,8 +386,7 @@ export function renderBrackets() {
                     else if(rKey.includes('Tứ kết Bảng')) rKey = '3. Tứ kết Bảng';
                     else if(rKey.includes('Bán kết Bảng')) rKey = '4. Bán kết Bảng';
                     else if(rKey.includes('Chung kết Bảng')) rKey = '5. Chung kết Bảng';
-                    else if(rKey.includes(ROUND_NAMES.SEMIFINAL_TOTAL_1) || rKey.includes(ROUND_NAMES.SEMIFINAL_1) || rKey.includes(ROUND_NAMES.SEMIFINAL_2)) rKey = '6. Bán Kết Tổng';
-                    else if(rKey.includes(ROUND_NAMES.THIRD_PLACE)) rKey = '7. Tranh hạng 3';
+                    else if(rKey.includes(ROUND_NAMES.SEMIFINAL_TOTAL_1) || rKey.includes(ROUND_NAMES.SEMIFINAL_TOTAL_2) || rKey.includes(ROUND_NAMES.SEMIFINAL_1) || rKey.includes(ROUND_NAMES.SEMIFINAL_2)) rKey = '6. Bán Kết Tổng';                    else if(rKey.includes(ROUND_NAMES.THIRD_PLACE)) rKey = '7. Tranh hạng 3';
                     else if(rKey.includes(ROUND_NAMES.FINAL)) rKey = '8. Chung Kết'; 
                     else rKey = '99. ' + rKey;
                 }
