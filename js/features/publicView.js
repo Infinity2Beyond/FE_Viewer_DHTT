@@ -435,9 +435,6 @@ export function renderBrackets() {
                         // BỔ SUNG LOGIC: Nếu số lượng bảng không phải 2 hoặc 4 (ví dụ 3 bảng) -> Hiện Chờ Xác Định
                         let isOddGroups = numGroups > 0 && numGroups !== 2 && numGroups !== 4;
 
-                        // BỔ SUNG LOGIC: Nếu số lượng bảng không phải 2 hoặc 4 (ví dụ 3 bảng) -> Hiện Chờ Xác Định
-                        let isOddGroups = numGroups > 0 && numGroups !== 2 && numGroups !== 4;
-
                         // Logic thay tên hiển thị thân thiện thay vì "Chờ XĐ"
                         if (p1Name === "Chờ XĐ") {
                             if ((isBK1 || isBK2) && isOddGroups) {
