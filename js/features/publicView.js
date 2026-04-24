@@ -432,9 +432,15 @@ export function renderBrackets() {
                         let isFinal = m.round === "Chung kết" || m.round === "Chung kết Tổng" || m.round === "Chung Kết Tổng";
                         let isThird = m.round === "Tranh hạng 3";
 
+                        // BỔ SUNG LOGIC: Nếu số lượng bảng không phải 2 hoặc 4 (ví dụ 3 bảng) -> Hiện Chờ Xác Định
+                        let isOddGroups = numGroups > 0 && numGroups !== 2 && numGroups !== 4;
+
                         // Logic thay tên hiển thị thân thiện thay vì "Chờ XĐ"
                         if (p1Name === "Chờ XĐ") {
-                            if (isBK1) {
+                            if ((isBK1 || isBK2) && isOddGroups) {
+                                p1Name = "Chờ Xác Định";
+                                p1Sub = "Đợi BTC xếp lịch";
+                            } else if (isBK1) {
                                 p1Name = isFormat2 ? `Nhất Bảng ${groupNames[0] || 'A'}` : `Thắng Bảng ${groupNames[0] || 'A'}`; 
                                 p1Sub = "";
                             } else if (isBK2) {
@@ -452,7 +458,10 @@ export function renderBrackets() {
                         }
                         
                         if (p2Name === "Chờ XĐ" && !m.is_bye) {
-                            if (isBK1) {
+                            if ((isBK1 || isBK2) && isOddGroups) {
+                                p2Name = "Chờ Xác Định";
+                                p2Sub = "Đợi BTC xếp lịch";
+                            } else if (isBK1) {
                                 p2Name = isFormat2 ? (numGroups === 4 ? `Nhất Bảng ${groupNames[1] || 'B'}` : `Nhì Bảng ${groupNames[1] || 'B'}`) : `Thắng Bảng ${groupNames[1] || 'B'}`; 
                                 p2Sub = "";
                             } else if (isBK2) {
