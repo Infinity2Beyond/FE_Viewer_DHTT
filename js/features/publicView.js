@@ -14,7 +14,7 @@ export function renderPublicViews() {
     // 2. RENDER LẠI GIAO DIỆN 
     renderBrackets();
     renderStandings();
-
+    renderContacts();
     // 3. PHỤC HỒI LẠI VỊ TRÍ CUỘN TRÊN DOM MỚI
     const newScrollableElements = document.querySelectorAll('.bracket-container, .table-responsive');
     newScrollableElements.forEach((el, index) => {
