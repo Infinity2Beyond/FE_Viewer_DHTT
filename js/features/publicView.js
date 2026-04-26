@@ -495,11 +495,33 @@ export function renderBrackets() {
                     }
 
                     // Đổi màu Nền người thắng
+                    // Đổi màu Nền người thắng
                     let isP1Win = m.is_completed && (m.score1 > m.score2 || (m.score1 === m.score2 && m.penalty1 > m.penalty2));
                     let isP2Win = m.is_completed && (m.score2 > m.score1 || (m.score1 === m.score2 && m.penalty2 > m.penalty1));
 
-                    let p1Bg = isP1Win || m.is_bye ? "bg-success-subtle rounded px-2" : "px-2";
-                    let p2Bg = isP2Win ? "bg-success-subtle rounded px-2" : "px-2";
+                    let p1Bg = "px-2", p2Bg = "px-2";
+                    
+                    if (m.is_bye) {
+                        p1Bg = "bg-success-subtle rounded px-2";
+                    } else if (m.is_completed) {
+                        if (m.round === "Chung kết" || m.round === "Chung kết Tổng") {
+                            // Gắn Huy chương Vàng / Bạc
+                            p1Bg = isP1Win ? "bg-warning rounded px-2 fw-bold" : "bg-light rounded px-2 text-muted border-start border-3 border-secondary";
+                            p2Bg = isP2Win ? "bg-warning rounded px-2 fw-bold" : "bg-light rounded px-2 text-muted border-start border-3 border-secondary";
+                            if (isP1Win) p1Name = "🥇 " + p1Name; else p1Name = "🥈 " + p1Name;
+                            if (isP2Win) p2Name = "🥇 " + p2Name; else p2Name = "🥈 " + p2Name;
+                        } else if (m.round === "Tranh hạng 3") {
+                            // Gắn Huy chương Đồng
+                            p1Bg = isP1Win ? "bg-danger-subtle border-start border-3 border-danger rounded px-2 fw-bold" : "px-2 text-muted";
+                            p2Bg = isP2Win ? "bg-danger-subtle border-start border-3 border-danger rounded px-2 fw-bold" : "px-2 text-muted";
+                            if (isP1Win) p1Name = "🥉 " + p1Name;
+                            if (isP2Win) p2Name = "🥉 " + p2Name;
+                        } else {
+                            // Các trận đấu vòng trong giữ nguyên màu xanh mặc định
+                            p1Bg = isP1Win ? "bg-success-subtle rounded px-2" : "px-2";
+                            p2Bg = isP2Win ? "bg-success-subtle rounded px-2" : "px-2";
+                        }
+                    }
 
                     let dateBadge = m.match_date ? `<div class="text-center text-primary fw-bold bg-primary-subtle rounded mb-1 mx-auto px-2 py-1" style="font-size: 0.7rem; width: fit-content;">🕒 ${m.match_date}</div>` : "";
 
