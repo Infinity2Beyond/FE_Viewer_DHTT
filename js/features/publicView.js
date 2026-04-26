@@ -829,7 +829,7 @@ export function renderStandings() {
             if (thirdMatch) {
                 res.bronze.push(getWinnerInfo(thirdMatch, true));
             } else {
-                const semis = spMatches.filter(m => m.round.includes("Bán kết") && m.is_completed);
+                const semis = spMatches.filter(m => m.round.includes("Bán kết") && !m.round.includes("Bảng") && m.is_completed);
                 semis.forEach(bk => { res.bronze.push(getWinnerInfo(bk, false)); });
             }
         }
