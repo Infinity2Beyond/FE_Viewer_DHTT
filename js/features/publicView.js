@@ -952,7 +952,6 @@ export function renderStandings() {
                 <td class="align-middle">${t.gold}</td>
                 <td class="align-middle">${t.silver}</td>
                 <td class="align-middle">${t.bronze}</td>
-                <td class="text-secondary align-middle">-</td>
             </tr>`;
         }).join("");
 }
