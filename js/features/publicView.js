@@ -355,18 +355,45 @@ export function renderBrackets() {
 
                 let hasTime = sortedStats.some(s => s.min_time !== Infinity);
 
-                let trs = sortedStats.map((s, i) => `
-                    <tr class="${i < 2 ? 'table-success' : ''}">
-                        <td class="fw-bold">${i+1}</td>
-                        <td class="text-start text-truncate" style="max-width: 130px;" title="${s.name}">${s.name}</td>
-                        <td>${s.played}</td>
-                        <td>${s.win}</td>
-                        <td>${s.loss}</td>
-                        <td>${s.diff > 0 ? '+'+s.diff : s.diff}</td>
-                        ${hasTime ? `<td class="text-info fw-bold">${s.min_time === Infinity ? '-' : s.min_time + 's'}</td>` : ''}
-                        <td class="fw-bold text-primary">${s.pts}</td>
-                    </tr>
-                `).join("");
+                // --- BỔ SUNG LOGIC XÁC ĐỊNH HUY CHƯƠNG CHO LEAGUE (1 BẢNG DUY NHẤT) ---
+                const isLeague = !spMatches.some(m => m.round.includes("Chung kết") || m.round.includes("Bán kết"));
+                const isGroupFinished = groupMatches.length > 0 && groupMatches.every(m => m.is_completed || m.is_bye);
+
+                let trs = sortedStats.map((s, i) => {
+                    let rankText = i + 1;
+                    let rowClass = "";
+                    
+                    // Nếu là League (không có bán kết/chung kết) và đã thi đấu xong toàn bộ bảng
+                    if (isLeague && isGroupFinished) {
+                        if (i === 0) { 
+                            rankText = "🥇 1"; 
+                            rowClass = "table-warning fw-bold border-warning border-start border-4"; 
+                        }
+                        else if (i === 1) { 
+                            rankText = "🥈 2"; 
+                            rowClass = "table-secondary fw-bold border-secondary border-start border-4"; 
+                        }
+                        else if (i === 2) { 
+                            rankText = "🥉 3"; 
+                            rowClass = "table-danger-subtle fw-bold border-danger border-start border-4"; 
+                        }
+                    } else if (i < 2) {
+                        // Trạng thái đang thi đấu: Chỉ tô màu xanh cho Top 2 (vị trí đi tiếp)
+                        rowClass = "table-success";
+                    }
+
+                    return `
+                    <tr class="${rowClass}">
+                        <td class="fw-bold align-middle">${rankText}</td>
+                        <td class="text-start text-truncate align-middle" style="max-width: 130px;" title="${s.name}">${s.name}</td>
+                        <td class="align-middle">${s.played}</td>
+                        <td class="align-middle">${s.win}</td>
+                        <td class="align-middle">${s.loss}</td>
+                        <td class="align-middle">${s.diff > 0 ? '+'+s.diff : s.diff}</td>
+                        ${hasTime ? `<td class="text-info fw-bold align-middle">${s.min_time === Infinity ? '-' : s.min_time + 's'}</td>` : ''}
+                        <td class="fw-bold text-primary align-middle" style="font-size: 1.1rem">${s.pts}</td>
+                    </tr>`;
+                }).join("");
 
                 groupStandingsHTML = `
                     <div class="mb-3 border border-secondary rounded overflow-hidden shadow-sm">
