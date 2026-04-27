@@ -977,9 +977,17 @@ const CONTACT_DATA = [
 
     { id: 13, name: "Lê Quỳnh Anh", role: "Trưởng Ban Truyền Thông", phone: "+7 921 633 9957", telegram: "@limisin1", category: "TRUYEN_THONG", avatar: "📢" },
     { id: 14, name: "Bùi Đình Khải Nguyên", role: "Phó Trưởng Ban Truyền Thông", phone: "+7 938 550 7921", telegram: "@I_Aldia2", category: "TRUYEN_THONG", avatar: "📢" },
-    { id: 15, name: "Trần Bảo Linh", role: "Phụ trách Gian Hàng", phone: "+7 950 018 0128", telegram: "@trabalina", category: "HAU_CAN", avatar: "🏥" },
-    { id: 16, name: "Nguyễn Thành Trung", role: "Phụ trách Hậu Cần", phone: "+7 904 554 4536", telegram: "@thntrn", category: "HAU_CAN", avatar: "🏥" },
-    { id: 17, name: "Nguyễn Văn A", role: "Phụ trách Y Tế", phone: "+7 (999) 888-9999", telegram: "@hve_medic", category: "Y_TE", avatar: "🚑" },
+
+    { id: 15, name: "Bùi Đình Khải Nguyên", role: "Phụ trách Hậu Cần", phone: "+7 938 550 7921", telegram: "@I_Aldia2", category: "HAU_CAN", avatar: "📦" },
+    { id: 16, name: "Nguyễn Thành Trung", role: "Phụ trách Hậu Cần", phone: "+7 904 554 4536", telegram: "@thntrn", category: "HAU_CAN", avatar: "📦" },
+    { id: 17, name: "Trần Bảo Linh", role: "Phụ trách Gian Hàng", phone: "+7 950 018 0128", telegram: "@trabalina", category: "HAU_CAN", avatar: "🏥" },
+
+    { id: 18, name: "Bùi Đức Anh", role: "Phụ trách Y Tế", phone: "+7 911 264 9321", telegram: "@oshw081", category: "Y_TE", avatar: "🏥" },
+    { id: 19, name: "Lê Quỳnh Anh", role: "Phụ trách Y Tế", phone: "+7 921 633 9957", telegram: "@limisin1", category: "Y_TE", avatar: "🏥" },
+    { id: 20, name: "Phạm Yến Nhi", role: "Phụ trách Y Tế", phone: "+7 996 611 9801", telegram: "@thichxanhduong", category: "Y_TE", avatar: "🏥" },
+    { id: 21, name: "Bùi Đăng Quang Anh", role: "Phụ trách Y Tế", phone: "+7 911 789 9033", telegram: "@helios3107", category: "Y_TE", avatar: "🏥" },
+
+    { id: 22, name: "Bùi Đình Khải Nguyên", role: "Phụ trách Website", phone: "+7 938 550 7921", telegram: "@I_Aldia2", category: "WEB", avatar: "🌐" },
 ];
 
 export function renderContacts() {
