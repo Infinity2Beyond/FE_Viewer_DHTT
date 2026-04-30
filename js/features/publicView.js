@@ -476,11 +476,12 @@ export function renderBrackets() {
 
                         // BỔ SUNG LOGIC: Nếu số lượng bảng không phải 2 hoặc 4 (ví dụ 3 bảng) -> Hiện Chờ Xác Định
                         let isOddGroups = numGroups > 0 && numGroups !== 2 && numGroups !== 4;
+                        let sNameLower = sportName.toLowerCase();
 
                         // Logic thay tên hiển thị thân thiện thay vì "Chờ XĐ"
                         if (p1Name === "Chờ XĐ") {
 
-                            if (sportName === "Kéo co đồng đội nam - nữ" && (isBK1 || isBK2)) {
+                            if (sNameLower === "kéo co đồng đội nam - nữ" && (isBK1 || isBK2)) {
                                 p1Name = "Chờ Xác Định";
                                 p1Sub = "BTC bốc thăm";
                             }
@@ -507,7 +508,7 @@ export function renderBrackets() {
                         
                         if (p2Name === "Chờ XĐ" && !m.is_bye) {
 
-                            if (sportName === "Kéo co đồng đội nam - nữ" && (isBK1 || isBK2)) {
+                            if (sNameLower === "kéo co đồng đội nam - nữ" && (isBK1 || isBK2)) {
                                 p2Name = "Chờ Xác Định";
                                 p2Sub = "BTC bốc thăm";
                             }
