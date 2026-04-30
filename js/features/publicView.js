@@ -116,9 +116,9 @@ export function renderBrackets() {
         } else {
             sections["FINALS"] = [];
             spMatches.forEach(m => {
-                let matchGroup = m.round.match(/Bảng\s+([A-Za-z0-9]+)/i);
+                let matchGroup = m.round.match(/Bảng\s+([\p{L}0-9\s]+?)(?:\s*-|$)/iu);
                 if (matchGroup) {
-                    let g = matchGroup[1].toUpperCase();
+                    let g = matchGroup[1].trim().toUpperCase(); // Thêm .trim()
                     if(!sections[g]) sections[g] = [];
                     sections[g].push(m);
                     hasGroups = true;
@@ -140,9 +140,9 @@ export function renderBrackets() {
                 if (m.round.includes("Chung Kết")) {
                     groups["Chung Kết"].push(m);
                 } else {
-                    let matchGroup = m.round.match(/Bảng\s+([A-Za-z0-9]+)/i);
+                    let matchGroup = m.round.match(/Bảng\s+([\p{L}0-9\s]+?)(?:\s*-|$)/iu);
                     if (matchGroup) {
-                        let gName = "Bảng " + matchGroup[1].toUpperCase();
+                        let gName = "Bảng " + matchGroup[1].trim().toUpperCase(); 
                         if (!groups[gName]) groups[gName] = [];
                         groups[gName].push(m);
                     }
