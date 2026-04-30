@@ -479,7 +479,13 @@ export function renderBrackets() {
 
                         // Logic thay tên hiển thị thân thiện thay vì "Chờ XĐ"
                         if (p1Name === "Chờ XĐ") {
-                            if ((isBK1 || isBK2) && isOddGroups) {
+
+                            if (sportName === "Kéo co đồng đội nam - nữ" && (isBK1 || isBK2)) {
+                                p1Name = "Chờ Xác Định";
+                                p1Sub = "BTC bốc thăm";
+                            }
+
+                            else if ((isBK1 || isBK2) && isOddGroups) {
                                 p1Name = "Chờ Xác Định";
                                 p1Sub = "Đợi BTC xếp lịch";
                             } else if (isBK1) {
@@ -500,7 +506,12 @@ export function renderBrackets() {
                         }
                         
                         if (p2Name === "Chờ XĐ" && !m.is_bye) {
-                            if ((isBK1 || isBK2) && isOddGroups) {
+
+                            if (sportName === "Kéo co đồng đội nam - nữ" && (isBK1 || isBK2)) {
+                                p2Name = "Chờ Xác Định";
+                                p2Sub = "BTC bốc thăm";
+                            }
+                            else if ((isBK1 || isBK2) && isOddGroups) {
                                 p2Name = "Chờ Xác Định";
                                 p2Sub = "Đợi BTC xếp lịch";
                             } else if (isBK1) {
