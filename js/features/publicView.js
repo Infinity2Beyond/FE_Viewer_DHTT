@@ -1,6 +1,6 @@
 import { AppState } from '../core/state.js';
 import { ROUND_NAMES, TFT_POINTS } from '../core/constants.js';
-
+import { getGroupStandings } from '../utils/helpers.js';
 // ==========================================
 // HÀM GỌP GỌI CHUNG CHO TAB KHÁN GIẢ
 // ==========================================
@@ -490,17 +490,46 @@ export function renderBrackets() {
                                 p1Name = "Chờ Xác Định";
                                 p1Sub = "Đợi BTC xếp lịch";
                             } else if (isBK1) {
-                                p1Name = isFormat2 ? `Nhất Bảng ${groupNames[0] || 'A'}` : `Thắng Bảng ${groupNames[0] || 'A'}`; 
-                                p1Sub = "";
+                                if (isFormat2) {
+                                    let st = getGroupStandings(spMatches, groupNames[0] || 'A');
+                                    if (st.isFinished && st.top1) { p1Name = st.top1.name; p1Sub = st.top1.sub || ""; }
+                                    else { p1Name = `Nhất Bảng ${groupNames[0] || 'A'}`; p1Sub = ""; }
+                                } else {
+                                    p1Name = `Thắng Bảng ${groupNames[0] || 'A'}`; p1Sub = "";
+                                }
                             } else if (isBK2) {
-                                p1Name = isFormat2 ? (numGroups === 4 ? `Nhất Bảng ${groupNames[2] || 'C'}` : `Nhất Bảng ${groupNames[1] || 'B'}`) : `Thắng Bảng ${groupNames[2] || 'C'}`; 
-                                p1Sub = "";
+                                if (isFormat2) {
+                                    let gName = numGroups === 4 ? (groupNames[2] || 'C') : (groupNames[1] || 'B');
+                                    let st = getGroupStandings(spMatches, gName);
+                                    if (st.isFinished && st.top1) { p1Name = st.top1.name; p1Sub = st.top1.sub || ""; }
+                                    else { p1Name = `Nhất Bảng ${gName}`; p1Sub = ""; }
+                                } else {
+                                    p1Name = `Thắng Bảng ${groupNames[2] || 'C'}`; p1Sub = "";
+                                }
                             } else if (isFinal) {
-                                p1Name = hasSemis ? "Thắng Bán kết 1" : (isFormat2 ? `Nhất Bảng ${groupNames[0] || 'A'}` : `Thắng Bảng ${groupNames[0] || 'A'}`); 
-                                p1Sub = "";
+                                if (hasSemis) {
+                                    p1Name = "Thắng Bán kết 1"; p1Sub = "";
+                                } else {
+                                    if (isFormat2) {
+                                        let st = getGroupStandings(spMatches, groupNames[0] || 'A');
+                                        if (st.isFinished && st.top1) { p1Name = st.top1.name; p1Sub = st.top1.sub || ""; }
+                                        else { p1Name = `Nhất Bảng ${groupNames[0] || 'A'}`; p1Sub = ""; }
+                                    } else {
+                                        p1Name = `Thắng Bảng ${groupNames[0] || 'A'}`; p1Sub = "";
+                                    }
+                                }
                             } else if (isThird) {
-                                p1Name = hasSemis ? "Thua Bán kết 1" : `Nhì Bảng ${groupNames[0] || 'A'}`; 
-                                p1Sub = "";
+                                if (hasSemis) {
+                                    p1Name = "Thua Bán kết 1"; p1Sub = "";
+                                } else {
+                                    if (isFormat2) {
+                                        let st = getGroupStandings(spMatches, groupNames[0] || 'A');
+                                        if (st.isFinished && st.top2) { p1Name = st.top2.name; p1Sub = st.top2.sub || ""; }
+                                        else { p1Name = `Nhì Bảng ${groupNames[0] || 'A'}`; p1Sub = ""; }
+                                    } else {
+                                        p1Name = `Nhì Bảng ${groupNames[0] || 'A'}`; p1Sub = "";
+                                    }
+                                }
                             } else { 
                                 p1Name = "Đang chờ..."; p1Sub = "Từ trận trước"; 
                             }
@@ -516,17 +545,53 @@ export function renderBrackets() {
                                 p2Name = "Chờ Xác Định";
                                 p2Sub = "Đợi BTC xếp lịch";
                             } else if (isBK1) {
-                                p2Name = isFormat2 ? (numGroups === 4 ? `Nhất Bảng ${groupNames[1] || 'B'}` : `Nhì Bảng ${groupNames[1] || 'B'}`) : `Thắng Bảng ${groupNames[1] || 'B'}`; 
-                                p2Sub = "";
+                                if (isFormat2) {
+                                    let gName = groupNames[1] || 'B';
+                                    let st = getGroupStandings(spMatches, gName);
+                                    let targetPlayer = numGroups === 4 ? st.top1 : st.top2;
+                                    let fallbackName = numGroups === 4 ? `Nhất Bảng ${gName}` : `Nhì Bảng ${gName}`;
+                                    if (st.isFinished && targetPlayer) { p2Name = targetPlayer.name; p2Sub = targetPlayer.sub || ""; }
+                                    else { p2Name = fallbackName; p2Sub = ""; }
+                                } else {
+                                    p2Name = `Thắng Bảng ${groupNames[1] || 'B'}`; p2Sub = "";
+                                }
                             } else if (isBK2) {
-                                p2Name = isFormat2 ? (numGroups === 4 ? `Nhất Bảng ${groupNames[3] || 'D'}` : `Nhì Bảng ${groupNames[0] || 'A'}`) : `Thắng Bảng ${groupNames[3] || 'D'}`; 
-                                p2Sub = "";
+                                if (isFormat2) {
+                                    let gName = numGroups === 4 ? (groupNames[3] || 'D') : (groupNames[0] || 'A');
+                                    let st = getGroupStandings(spMatches, gName);
+                                    let targetPlayer = numGroups === 4 ? st.top1 : st.top2;
+                                    let fallbackName = numGroups === 4 ? `Nhất Bảng ${gName}` : `Nhì Bảng ${gName}`;
+                                    if (st.isFinished && targetPlayer) { p2Name = targetPlayer.name; p2Sub = targetPlayer.sub || ""; }
+                                    else { p2Name = fallbackName; p2Sub = ""; }
+                                } else {
+                                    p2Name = `Thắng Bảng ${groupNames[3] || 'D'}`; p2Sub = "";
+                                }
                             } else if (isFinal) {
-                                p2Name = hasSemis ? "Thắng Bán kết 2" : (isFormat2 ? `Nhất Bảng ${groupNames[1] || 'B'}` : `Thắng Bảng ${groupNames[1] || 'B'}`); 
-                                p2Sub = "";
+                                if (hasSemis) {
+                                    p2Name = "Thắng Bán kết 2"; p2Sub = "";
+                                } else {
+                                    if (isFormat2) {
+                                        let gName = groupNames[1] || 'B';
+                                        let st = getGroupStandings(spMatches, gName);
+                                        if (st.isFinished && st.top1) { p2Name = st.top1.name; p2Sub = st.top1.sub || ""; }
+                                        else { p2Name = `Nhất Bảng ${gName}`; p2Sub = ""; }
+                                    } else {
+                                        p2Name = `Thắng Bảng ${groupNames[1] || 'B'}`; p2Sub = "";
+                                    }
+                                }
                             } else if (isThird) {
-                                p2Name = hasSemis ? "Thua Bán kết 2" : `Nhì Bảng ${groupNames[1] || 'B'}`; 
-                                p2Sub = "";
+                                if (hasSemis) {
+                                    p2Name = "Thua Bán kết 2"; p2Sub = "";
+                                } else {
+                                    if (isFormat2) {
+                                        let gName = groupNames[1] || 'B';
+                                        let st = getGroupStandings(spMatches, gName);
+                                        if (st.isFinished && st.top2) { p2Name = st.top2.name; p2Sub = st.top2.sub || ""; }
+                                        else { p2Name = `Nhì Bảng ${gName}`; p2Sub = ""; }
+                                    } else {
+                                        p2Name = `Nhì Bảng ${groupNames[1] || 'B'}`; p2Sub = "";
+                                    }
+                                }
                             } else { 
                                 p2Name = "Đang chờ..."; p2Sub = "Từ trận trước"; 
                             }
